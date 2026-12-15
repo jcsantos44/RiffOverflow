@@ -139,6 +139,10 @@ def deployment():
             assert before==digest(config)
             apply(two,first)
             assert len(list(config.parent.glob('StackOverdrive/*/chain.txt')))==2
+            from tools.meters import sources
+            channels=sources(config.parent/'StackOverdrive')
+            routes=[ch for ch in channels.values() if '_Atlas_1_' in ch]
+            assert len(routes)==len(set(routes))==2
             capture(apo,one,'roundtrip')
             snap=load_profile(str(stack.LOCAL/'roundtrip.json'))
             assert render_config(snap)[1]==render_config(first)[1]
@@ -214,11 +218,18 @@ def library_checks():
 
 def meter_checks():
     from tools.meters import LAYOUT, BANDS, decode
-    from tools.scope import band_label, stripe, color
+    from tools.scope import band_label, stripe, color, follow
     assert LAYOUT.size == 724
     def sample(seq=2, stamp=100, mode=0, gain=3.0):
         return LAYOUT.pack(seq,stamp,48000,mode,*([.25]*BANDS),*([gain]*BANDS),.75)
     f=decode(sample(),110)
+    both={'H3':f,'HE':f._replace(levels=(.6,)*BANDS)}
+    assert follow(both,None)=='HE'
+    assert follow(both,'H3')=='H3'
+    assert follow(both,'H3','HE')=='HE'
+    assert follow({'HE':f},'H3','H3') is None
+    assert follow({'HE':f,'H3':f._replace(levels=(0,)*BANDS)},'H3')=='HE'
+    assert follow({},'HE') is None
     assert f.reduction==.75 and f.levels[-1]==.25 and f.gain[0]==3
     assert not decode(sample(seq=3),110)
     assert not decode(sample(),750)

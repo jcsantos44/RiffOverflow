@@ -2,6 +2,8 @@
 import ctypes as c
 import math
 import struct
+import re
+from pathlib import Path
 from typing import NamedTuple
 
 SOURCES = {
@@ -32,8 +34,29 @@ def decode(raw, now):
     return Frame(stamp, rate, mode, tuple(values[:BANDS]), tuple(values[BANDS:-1]), values[-1])
 
 
+def sources(folder):
+    """Keep legacy channels and discover per-install channels without reading audio."""
+    result = dict(SOURCES)
+    for path in sorted(folder.glob('*/chain.txt')):
+        key = path.parent.name
+        if not re.fullmatch('[0-9a-f]{16}', key):
+            continue
+        try:
+            label = (path.parent/'meter.txt').read_text(encoding='utf8').strip()[:28]
+        except (OSError, UnicodeError):
+            label = ''
+        for plugin in ('Atlas', 'Planar'):
+            if (path.parent/(plugin+'.dll')).is_file():
+                name = label or f'{plugin} {key[:6]}'
+                if name in result:
+                    name = f'{name} {key[:6]} {plugin}'
+                result[name] = SOURCES[plugin]+'_'+key
+    return result
+
+
 class Reader:
-    def __init__(self, name):
+    def __init__(self, name, channel=None):
+        self.channel = channel or SOURCES[name]
         k = c.WinDLL('kernel32')
         k.OpenFileMappingW.restype = k.MapViewOfFile.restype = c.c_void_p
         k.GetTickCount.restype = c.c_uint32
@@ -41,7 +64,7 @@ class Reader:
 
     def read(self):
         if not self.address:
-            handle = self.k.OpenFileMappingW(4, False, SOURCES[self.name])
+            handle = self.k.OpenFileMappingW(4, False, self.channel)
             if not handle:
                 return None
             try:

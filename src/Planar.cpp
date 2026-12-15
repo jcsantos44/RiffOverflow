@@ -74,12 +74,13 @@ struct Link{
  ~Link(){close();}
  void open(bool writer){
   if(data)return;
+  static const auto channel=meterName(mapname);
   if(writer){
    PSECURITY_DESCRIPTOR sd=nullptr;
    if(!meterSecurity(&sd))return;
    SECURITY_ATTRIBUTES sa{sizeof(sa),sd,FALSE};
-   map=CreateFileMappingW(INVALID_HANDLE_VALUE,&sa,PAGE_READWRITE,0,sizeof(Meter),mapname);LocalFree(sd);
-  }else map=OpenFileMappingW(FILE_MAP_READ,FALSE,mapname);
+   map=CreateFileMappingW(INVALID_HANDLE_VALUE,&sa,PAGE_READWRITE,0,sizeof(Meter),channel.c_str());LocalFree(sd);
+  }else map=OpenFileMappingW(FILE_MAP_READ,FALSE,channel.c_str());
   if(map)data=(Meter*)MapViewOfFile(map,writer?FILE_MAP_WRITE:FILE_MAP_READ,0,0,sizeof(Meter));
   if(!data)close();
  }

@@ -220,6 +220,10 @@ def deploy(apo,device,profile=None,apply=False,sandbox=False):
                     f.write(source.read_bytes())
             require(digest(dst)==digest(source),'DLL ja existe com conteudo diferente.')
         if not chain.exists():
+            label = folder/'meter.txt'
+            if not label.exists():
+                with label.open('x', encoding='utf8') as f:
+                    f.write(' '.join(profile['name'].split())[:28])
             with chain.open('xb') as f:
                 f.write(text.encode())
     if proposed==original:
