@@ -132,7 +132,19 @@ Atlas e Ember usam uma DLL por plugin e por versão, compartilhada entre saídas
 
 ### Ajustar perfis pelo Afterglow
 
-Clique em **Ajustar perfis** e selecione a saída no topo. Você pode editar mesmo em silêncio. O monitor segue a reprodução no modo automático. A edição permanece no perfil selecionado até você mudar de perfil.
+Use os três botões no topo do monitor. Se não houver áudio, selecione o perfil que deseja editar. O nome no topo indica onde o Afterglow vai gravar. A edição permanece nesse perfil mesmo que a reprodução mude de saída.
+
+| Botão | O que abre |
+|---|---|
+| **Perfis** | Ajustes rápidos dos dois efeitos. Clique no valor de um controle para digitar o número em dB, Hz, ms ou porcentagem. |
+| **Atlas** | Painel nativo com o gráfico do APO, presets de fábrica, controles de instrumentos, atalhos de brilho e extremos, comparação com o processamento anterior e modos de escuta. |
+| **Ember** | Painel nativo com o teste interno de 1 kHz, a forma de onda, H2 a H12 no gráfico, presets de fábrica e modos de escuta dos harmônicos. |
+
+Nos painéis completos, clique no nome da saída para escolher outro perfil. **Meus presets** salva e recupera ajustes da cadeia inteira. Ao alternar entre Atlas e Ember, os parâmetros pendentes acompanham o rascunho. O gráfico do Atlas segue o áudio que já passa pelo APO. A simulação do Ember responde ao rascunho.
+
+Por padrão, use **Aplicar e salvar** para ouvir. Para testar um ajuste de cada vez, marque **Aplicar ao soltar** antes de mexer nos controles. Após soltar o slider ou escolher uma opção, o Afterglow aguarda cerca de meio segundo e grava o perfil. A recarga do APO pode interromper a música brevemente. Essa opção é desligada ao trocar de perfil ou recuperar um preset pessoal.
+
+Nos ajustes rápidos, use os controles abaixo.
 
 - **Ataque**, **Instrumentos** e **Mix e saída** controlam o Atlas. O contorno H3 em 0% desliga a ponderação específica do H3.
 - **Ember** e **Harmônicos** controlam a saturação. O botão do Ember liga ou desliga esse estágio.
