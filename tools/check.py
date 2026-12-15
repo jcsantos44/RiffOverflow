@@ -104,6 +104,7 @@ def exercise(name):
                 delta=plugin.render(x,sr,dict(Listen=.4))
                 assert np.max(abs(y-clean-delta))<1e-5
                 if name=='Atlas':
+                    assert np.array_equal(y,plugin.render(x,sr,dict(Bus=1)))
                     active=plugin.render(x,sr,dict(Open=0,Voice=1,BassDef=1))
                     assert np.max(abs(active-y))>.001
             if name=='HiFiTube':
@@ -141,8 +142,36 @@ def deployment():
             assert len(list(config.parent.glob('StackOverdrive/*/chain.txt')))==2
             from tools.meters import sources
             channels=sources(config.parent/'StackOverdrive')
-            routes=[ch for ch in channels.values() if '_Atlas_1_' in ch]
+            routes=[ch for ch in channels.values() if isinstance(ch,tuple) and ch[1]]
             assert len(routes)==len(set(routes))==2
+            for plugin in ('Atlas','Ember'):
+                assert len(list((config.parent/'StackOverdrive').rglob(plugin+'.dll')))==1
+            from tools.controls import Chain, routes as editable
+            from unittest.mock import patch
+            a,b=editable(config.parent)
+            def edit():
+                return Chain(config.parent,a,stack.LOCAL)
+            other=b.path.read_bytes()
+            draft=edit()
+            original_chain=draft.original
+            draft.set('Studio','Snap',.88)
+            draft.set('Ember','Drive',.29)
+            draft.use_ember=True
+            with patch('stack.editor_open',return_value=False):
+                draft.commit()
+                assert b.path.read_bytes()==other
+                actual=edit()
+                assert actual.enabled and actual.get('Studio','Snap')==.88
+                assert actual.get('Ember','Drive')==.29
+                assert actual.get('Studio','Bus')==draft.get('Studio','Bus')
+                try:
+                    draft.commit()
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError('stale draft applied')
+                actual.commit(undo=True)
+                assert a.path.read_bytes()==original_chain
             capture(apo,one,'roundtrip')
             snap=load_profile(str(stack.LOCAL/'roundtrip.json'))
             assert render_config(snap)[1]==render_config(first)[1]

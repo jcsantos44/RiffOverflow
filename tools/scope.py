@@ -64,7 +64,10 @@ class Scope:
         self.pointer = None
         self.last = 0
         self.label(28, 29, 'AFTERGLOW', INK, 17, True)
-        self.label(203, 30, 'RIFFOVERFLOW   /   88 BANDAS', DIM, 9, True)
+        self.controls = None
+        edit = tk.Button(c,text='Ajustar perfis',command=self.edit,bg=UP,fg=BG,bd=0,
+                         cursor='hand2',font=('Segoe UI',-14,'bold'),takefocus=False)
+        c.create_window(206,13,anchor='nw',window=edit,width=175,height=34)
         for x, width, name, command in [(560,180,'Automático  ▾',self.switch),
                                         (756,188,'Congelar   [Espaço]',self.toggle)]:
             b = tk.Button(c, text=name, command=command, bg=GRID, fg=INK, bd=0,
@@ -100,7 +103,7 @@ class Scope:
         c.bind('<Motion>',self.hover)
         c.bind('<Leave>',lambda e:self.hover(None))
         c.bind('<Button-1>',lambda e:self.toggle())
-        root.bind('<space>',lambda e:self.toggle())
+        root.bind('<space>',lambda e:self.toggle() if not self.controls or not self.controls.visible else None)
         root.protocol('WM_DELETE_WINDOW',self.close)
         self.draw()
         self.tick()
@@ -109,7 +112,15 @@ class Scope:
         return self.canvas.create_text(x,y,text=text,fill=fill,anchor=anchor,
                                        font=('Segoe UI',-round(size*1.35),'bold' if bold else 'normal'))
 
+    def edit(self):
+        from tools.mixer import Mixer
+        if self.controls is None:
+            self.controls = Mixer(self)
+        self.controls.show()
+
     def close(self):
+        if self.controls and not self.controls.discard():
+            return
         for reader in self.readers.values():
             reader.close()
         self.root.destroy()
@@ -125,7 +136,9 @@ class Scope:
         self.menu = menu = self.tk.Menu(self.root, tearoff=False)
         menu.add_command(label='Automático',command=lambda:self.pin(None))
         menu.add_separator()
-        for name in dict.fromkeys((*self.active, self.source)):
+        from tools.controls import routes
+        known = [r.source for r in routes(self.folder.parent)]
+        for name in dict.fromkeys((*self.active, *known, self.source)):
             if name:
                 menu.add_command(label=name, command=lambda n=name:self.pin(n))
         try:
@@ -230,7 +243,7 @@ class Scope:
             c.coords(level,x,260-150*amp,x+8,260)
             c.coords(gain,x,180,x+8,180-max(-9,min(9,g))*7.55)
             c.itemconfigure(gain,fill=UP if g>0 else DOWN)
-        status = 'Aguardando o Auto Snap   /   Confira a fonte e a saída ativa no APO'
+        status = f'{self.source or "Automático"}    /    Sem sinal. Para editar mesmo em silêncio, clique em Ajustar perfis.'
         hint = 'Passe o mouse sobre uma banda. Congele para explorar o histórico com o cursor.'
         if f:
             state = 'PAUSA' if self.frozen else 'AO VIVO'
