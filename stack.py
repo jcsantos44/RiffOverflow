@@ -12,6 +12,8 @@ import sys
 import uuid
 import zipfile
 
+from tools.library import show as show_library, templates
+
 ROOT = Path(__file__).resolve().parent
 BUILD = ROOT / 'build'
 LOCAL = ROOT / 'local'
@@ -97,7 +99,7 @@ def build(selected):
 
 
 def load_profile(name):
-    path = ROOT/'profiles'/(name+'.json') if name in ['neutral','h3','he400se','lab'] else Path(name)
+    path = templates().get(name, Path(name))
     profile = json.loads(path.read_text(encoding='utf-8-sig'))
     return validate(profile)
 
@@ -287,7 +289,7 @@ def pack():
     dst=ROOT/'dist/StackOverdrive-win-x64.zip'
     dst.parent.mkdir(exist_ok=True)
     files=[ROOT/n for n in ('stack.py','README.md','AGENTS.md','requirements.txt','LICENSE','tools/compile.cmd')]
-    for pattern in ['src/*.cpp','src/*.h','docs/*.md','profiles/*.json','tools/*.py','tests/*.py']:
+    for pattern in ['devices/*.json','devices/*.csv','src/*.cpp','src/*.h','docs/*.md','profiles/*.json','tools/*.py','tests/*.py']:
         files.extend(ROOT.glob(pattern))
     require((ROOT/"src/Atlas.cpp").is_file(),"Empacote a partir dos fontes.")
     with zipfile.ZipFile(dst,'w',zipfile.ZIP_DEFLATED) as z:
@@ -333,12 +335,15 @@ def verify(apo,device,rate):
 def main():
     parser=argparse.ArgumentParser(description='Stack Overdrive / laboratorio DSP')
     cmd=parser.add_subparsers(dest='cmd',required=True)
-    for name in ('doctor','build','inspect','test','pack','new','plan','install','rollback','probe','capture','interview','verify'):
+    for name in ('library','doctor','build','inspect','test','pack','new','plan','install','rollback','probe','capture','interview','verify'):
         p=cmd.add_parser(name)
+        if name=='library':
+            p.add_argument('key',nargs='?',help='Dispositivo ou perfil da biblioteca')
+            p.add_argument('--json',action='store_true')
         if name in ('doctor','install','rollback','capture','verify'):
             p.add_argument('--apo',type=Path,default=APO)
         if name in ('new','plan','install','probe'):
-            p.add_argument('profile',help='neutral, h3, he400se, lab ou arquivo JSON')
+            p.add_argument('profile',help='Nome de perfil (stack.py library), neutral, lab ou arquivo JSON')
         if name in ('install','rollback'):
             p.add_argument('--device',required=True)
             p.add_argument('--apply',action='store_true',help='efetiva a mudanca')
@@ -358,7 +363,11 @@ def main():
             p.add_argument('plugin',choices=PLUGINS)
     a=parser.parse_args()
     require(sys.platform=='win32' and struct.calcsize('P')==8,'Use Windows e Python x64')
-    if a.cmd=='doctor':
+    if a.cmd=='library':
+        if not sys.stdout.isatty():
+            sys.stdout.reconfigure(encoding='utf8')
+        show_library(a.key,a.json)
+    elif a.cmd=='doctor':
         doctor(a.apo)
     elif a.cmd=='build':
         build([a.plugin] if a.plugin else PLUGINS)

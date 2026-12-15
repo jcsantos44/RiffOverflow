@@ -1,0 +1,71 @@
+{
+  "h3": {
+    "model": "QCY H3",
+    "origin": "Escuta e testes digitais",
+    "notes": "Cabo P2 passivo na MiniFuse 1. Não extrapolar para USB, Bluetooth, ANC ou H3 Pro. Sem medição acústica local do fone.",
+    "profiles": {
+      "h3": {
+        "route": "QCY H3 · P2 · MiniFuse 1",
+        "path": "wired",
+        "purpose": "Atlas com contorno H3, instrumentos e caixa. Ember disponível e desligado."
+      },
+      "h3-ember": {
+        "route": "QCY H3 · P2 · MiniFuse 1 · Ember",
+        "path": "wired",
+        "purpose": "Ajuste posterior com PreA em −14,8 dB, PreB em −14 dB e Ember com Drive em 42 dB, só pares. Ember inicia desligado. Reduza o volume antes de ativá-lo."
+      }
+    },
+    "measurements": []
+  },
+  "he400se": {
+    "model": "HiFiMAN HE400se",
+    "origin": "Escuta e testes digitais",
+    "notes": "As variantes de saturação são alternativas independentes ao Planar. Os ganhos externos dos arquivos antigos foram excluídos. Não há medição acústica local desta unidade.",
+    "profiles": {
+      "he400se": {
+        "route": "HE400se · FiiO KA11",
+        "path": "wired",
+        "purpose": "Planar com proteção vocal e ataque multibanda. Ember inicia desligado."
+      },
+      "he400se-u10": {
+        "route": "HE400se · MiniFuse 1 · U10",
+        "path": "wired",
+        "purpose": "TubeColor v2 com a regulagem salva de cor U10. Interpretação digital, sem captura física do amplificador."
+      },
+      "he400se-tube": {
+        "route": "HE400se · MiniFuse 1 · HiFi Tube",
+        "path": "wired",
+        "purpose": "HiFiTube v3 com Drive e Tone ativos, conforme os parâmetros salvos no VST."
+      },
+      "he400se-character": {
+        "route": "HE400se · MiniFuse 1 · Character",
+        "path": "wired",
+        "purpose": "HiFiTube v3 com Drive de 14 dB e controles de tonalidade desligados."
+      }
+    },
+    "measurements": []
+  },
+  "room-minifuse": {
+    "model": "Sistema de caixas da sala",
+    "origin": "Medição acústica local e preset independente",
+    "notes": "MiniFuse 1 Main 1/2, Andowl BM800 na entrada 1, posição de escuta. A curva inclui sala, posicionamento e microfone sem calibração individual. Os dados não entram no processamento.",
+    "profiles": {
+      "room-minifuse": {
+        "route": "Caixas · MiniFuse 1 · Main 1/2",
+        "path": "speakers",
+        "purpose": "AutoSnap clássico do perfil salvo para caixas. Apenas o VST não linear. Não aplica correção de sala nem usa a curva como equalização."
+      }
+    },
+    "measurements": [
+      "room-long.csv",
+      "room-fan.csv"
+    ]
+  },
+  "hd350bt": {
+    "model": "Sennheiser HD 350BT",
+    "origin": "Referência de escuta",
+    "notes": "Bluetooth estéreo, Smart Control plano. Usado na comparação com o H3. Só havia EQ linear e validação digital dessa curva. Nenhum preset não linear medido ou aprovado para importar.",
+    "profiles": {},
+    "measurements": []
+  }
+}
