@@ -1,4 +1,5 @@
 """A local interview without device writes, network access or audio."""
+from tools.library import lookup, options
 from stack import load_profile, validate, write_local
 
 
@@ -24,6 +25,20 @@ def interview(slug):
         print('Use pouco subgrave. Um vale acustico nao se resolve aumentando o ganho.')
     if ask('Ha dor ou desconforto agora?',['Nao','Sim']):
         print('Pause a escuta. Apenas testes offline por enquanto.')
+    matches=options(['wired','bluetooth','speakers',None][route])
+    if matches:
+        choice=ask('Usar uma base existente? Confirme modelo e conexao.',[
+            'Criar um ajuste novo sobre neutral']+[label for _,label in matches])
+        if choice:
+            key=matches[choice-1][0]
+            card=lookup(key)
+            print(card['notes'])
+            print(card['profiles'][key]['purpose'])
+            write_local(load_profile(key),slug)
+            print(f'Compare com python stack.py probe local/{slug}.json')
+            return
+    elif route==1:
+        print('Nenhum perfil Bluetooth confirmado. Comece em neutral.')
     priority=ask('Primeiro objetivo para A/B',[
         'Ponto de partida leve','Mais ataque','Reduzir aspereza de notas sustentadas',
         'Mais definicao do baixo','Voz central mais presente','Realcar pratos',
