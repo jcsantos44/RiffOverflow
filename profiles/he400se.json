@@ -1,0 +1,33 @@
+{
+  "name": "HE400se / cabo",
+  "chain": [
+    {
+      "plugin": "Planar",
+      "enabled": true,
+      "params": {
+        "Impact": 1.0,
+        "Snap": 1.0,
+        "Tight": 0.42,
+        "Protect": 0.91,
+        "Split": 0.82,
+        "Sharp": 0.68,
+        "Texture": 0.42,
+        "High": 0.25,
+        "Sense": 1.0,
+        "Bass": 0.38,
+        "Ring": 0.13,
+        "Room": 0.0,
+        "Floor": 0.42,
+        "Quality": 1.0,
+        "Mix": 0.8,
+        "Output": 0.7,
+        "Listen": 0.0
+      }
+    },
+    {
+      "plugin": "Ember",
+      "enabled": false,
+      "params": {}
+    }
+  ]
+}
