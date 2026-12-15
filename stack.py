@@ -315,7 +315,7 @@ def verify(apo,device,rate):
 def main():
     parser=argparse.ArgumentParser(description='Stack Overdrive / laboratorio DSP')
     cmd=parser.add_subparsers(dest='cmd',required=True)
-    for name in ('doctor','build','inspect','new','plan','install','rollback','capture','interview','verify'):
+    for name in ('doctor','build','inspect','new','plan','install','rollback','probe','capture','interview','verify'):
         p=cmd.add_parser(name)
         if name in ('doctor','install','rollback','capture','verify'):
             p.add_argument('--apo',type=Path,default=APO)
@@ -363,6 +363,10 @@ def main():
             print(render_config(profile)[1])
         elif a.cmd=='install':
             deploy(a.apo,a.device,profile,a.apply)
+        elif a.cmd=='probe':
+            package_files()
+            from tools.check import probe
+            probe(profile)
 
 
 if __name__=='__main__':
