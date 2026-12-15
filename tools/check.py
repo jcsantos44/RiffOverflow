@@ -166,6 +166,52 @@ def deployment():
             stack.LOCAL=saved
 
 
+def library_checks():
+    import csv
+    from unittest.mock import patch
+    from tools.library import FOLDER, catalogue, lookup, options, templates
+    from tools import wizard
+
+    cards=catalogue()
+    ids=set()
+    for key,card in cards.items():
+        assert lookup(key)==card
+        assert card['model'] and card['origin'] and card['notes']
+        for name,info in card['profiles'].items():
+            assert name not in ids and lookup(name)==card
+            ids.add(name)
+            assert info['path'] in ('wired','bluetooth','speakers') and info['purpose']
+            assert (name,info['route']) in options(info['path'])
+            profile=load_profile(name)
+            render_config(profile)
+            assert not any(s['enabled'] and s['plugin']=='Ember' for s in profile['chain'])
+        for file in card['measurements']:
+            path=FOLDER/file
+            assert path.parent==FOLDER and path.suffix=='.csv'
+            with path.open(encoding='utf8') as handle:
+                rows=list(csv.DictReader(handle))
+            assert rows and set(rows[0])=={'Hz','StereoMedian_dB','MedianSNR_dB',
+                                         'StereoRange_dB','Reliable','Left_dB','Right_dB'}
+            assert all(np.isfinite(float(v)) for row in rows for v in row.values())
+            assert all(float(r['Reliable']) in (0,1) for r in rows)
+            assert np.all(np.diff([float(r['Hz']) for r in rows])>0)
+    assert set(templates())==ids|{'neutral','lab'}
+    for route,kind in [('1','wired'),('2','bluetooth'),('3','speakers')]:
+        for i,(slug,_) in enumerate(options(kind),2):
+            with patch('builtins.input',side_effect=['device',route,'1',str(i)]), \
+                 patch.object(wizard,'write_local') as store:
+                wizard.interview('copy')
+                store.assert_called_once_with(load_profile(slug),'copy')
+    with patch('builtins.input',side_effect=['unknown','4','1','1']), \
+         patch.object(wizard,'write_local') as store:
+        wizard.interview('copy')
+        store.assert_called_once_with(load_profile('neutral'),'copy')
+    for slug in templates():
+        result=probe(load_profile(slug))
+        assert 0<result['peak']<1
+    return len(ids)
+
+
 def suite():
     import io
     ids=set()
@@ -177,10 +223,8 @@ def suite():
     subprocess.run([sys.executable,str(ROOT/'tests/ember.py')],cwd=ROOT,check=True,timeout=100)
     with contextlib.redirect_stdout(io.StringIO()):
         deployment()
-        for k in ['neutral','he400se','h3','lab']:
-            result=probe(load_profile(k))
-            assert 0<result['peak']<1
-    print('OK: DSP, interfaces, perfis, isolamento de duas saidas, captura e rollback.')
+        count=library_checks()
+    print(f'OK: {count} perfis de dispositivos, DSP, interfaces, captura e rollback.')
 
 
 if __name__=='__main__':
