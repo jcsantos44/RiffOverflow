@@ -1,0 +1,133 @@
+"""Stack Overdrive: Windows x64. All commands are offline."""
+import argparse
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import re
+import struct
+import subprocess
+import sys
+import uuid
+import zipfile
+
+ROOT = Path(__file__).resolve().parent
+BUILD = ROOT / 'build'
+LOCAL = ROOT / 'local'
+BIN = ROOT / 'bin' if (ROOT/'bin').is_dir() else BUILD
+PLUGINS = ('Atlas','Planar','Ember','Tube','HiFiTube','TubeColor','AutoSnap','Impact','Snap','Transient')
+APO = Path(os.environ.get('ProgramFiles',r'C:\Program Files'))/'EqualizerAPO'
+KEY = r'SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Render'
+
+
+def require(test, message):
+    if not test:
+        raise ValueError(message)
+
+
+def save(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n', encoding='utf8')
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def compiler():
+    if os.environ.get('STACK_VARS'):
+        return Path(os.environ['STACK_VARS'])
+    vs = Path(os.environ.get('ProgramFiles(x86)',''))/'Microsoft Visual Studio/Installer/vswhere.exe'
+    if vs.is_file():
+        install = subprocess.check_output([str(vs),'-latest','-products','*','-requires',
+            'Microsoft.VisualStudio.Component.VC.Tools.x86.x64','-property','installationPath','-utf8'],
+            encoding='utf8').strip()
+        if install:
+            return Path(install)/'VC/Auxiliary/Build/vcvars64.bat'
+    return Path('vcvars64.bat')
+
+
+def devices():
+    import winreg as reg
+    result = {}
+    with reg.OpenKey(reg.HKEY_LOCAL_MACHINE, KEY) as root:
+        for i in range(reg.QueryInfoKey(root)[0]):
+            key = reg.EnumKey(root,i)
+            try:
+                with reg.OpenKey(root,key) as device:
+                    if reg.QueryValueEx(device,'DeviceState')[0] != 1:
+                        continue
+                    with reg.OpenKey(device,'Properties') as prop:
+                        def label(index):
+                            try:
+                                keyname = ('{a45c254e-df1c-4efd-8020-67d146a850e0},2' if index==2 else
+                                           '{b3f8fa53-0004-438e-9003-51a46e139bfc},6')
+                                return reg.QueryValueEx(prop,keyname)[0]
+                            except OSError:
+                                return '?'
+                        result[key.lower()] = f'{label(2)} / {label(6)}'
+            except OSError:
+                continue
+    return result
+
+
+def doctor(apo):
+    import importlib.util
+    print('Python',sys.version.split()[0],struct.calcsize('P')*8,'bits')
+    print('APO',apo,'config:',(apo/'config/config.txt').is_file(),'Benchmark:',(apo/'Benchmark.exe').is_file())
+    print('Compilador:',compiler().is_file(),'NumPy:',bool(importlib.util.find_spec('numpy')))
+    print('DLLs presentes:',', '.join(p for p in PLUGINS if (BIN/(p+'.dll')).is_file()) or '-')
+    for guid,name in devices().items():
+        print(guid,name)
+    print('Saidas ativas no Windows. Confirme a associacao no Configurator do APO.')
+
+
+def build(selected):
+    require(BIN==BUILD,'Compile no checkout de fontes.')
+    vc = compiler()
+    require(vc.is_file(),'Falta MSVC x64. Instale Desktop development with C++ ou informe STACK_VARS.')
+    BUILD.mkdir(exist_ok=True)
+    for plugin in selected:
+        subprocess.run(['cmd.exe','/d','/c','tools\\compile.cmd',plugin],check=True,
+                       cwd=ROOT,env={**os.environ,'STACK_VARS':str(vc.resolve())})
+    from tools.host import inspect
+    save(BUILD/'parameters.json',{p:inspect(BUILD/(p+'.dll')) for p in PLUGINS
+                                   if (BUILD/(p+'.dll')).is_file()})
+
+
+def package_files():
+    catalog=json.loads((BIN/'parameters.json').read_text(encoding='utf8'))
+    for name,entry in catalog.items():
+        require(name in PLUGINS and digest(BIN/(name+'.dll'))==entry['sha256'],
+                f'{name}: DLL mudou desde o build')
+        require(all(re.fullmatch('[A-Za-z0-9_]+',key) for key in entry['params']), 'Chave invalida')
+    return catalog
+
+
+def main():
+    parser=argparse.ArgumentParser(description='Stack Overdrive / laboratorio DSP')
+    cmd=parser.add_subparsers(dest='cmd',required=True)
+    for name in ('doctor','build','inspect'):
+        p=cmd.add_parser(name)
+        if name in ('doctor','install','rollback','capture','verify'):
+            p.add_argument('--apo',type=Path,default=APO)
+        if name=='build':
+            p.add_argument('plugin',nargs='?',choices=PLUGINS)
+        if name=='inspect':
+            p.add_argument('plugin',choices=PLUGINS)
+    a=parser.parse_args()
+    require(sys.platform=='win32' and struct.calcsize('P')==8,'Use Windows e Python x64')
+    if a.cmd=='doctor':
+        doctor(a.apo)
+    elif a.cmd=='build':
+        build([a.plugin] if a.plugin else PLUGINS)
+    elif a.cmd=='inspect':
+        print(json.dumps(package_files()[a.plugin],indent=2))
+
+
+if __name__=='__main__':
+    try:
+        main()
+    except (OSError,ValueError,KeyError,TypeError,subprocess.CalledProcessError) as exc:
+        sys.exit(f'Falha: {exc}')
