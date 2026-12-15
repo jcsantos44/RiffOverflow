@@ -69,3 +69,120 @@ def probe(profile):
     save(path,report)
     print(json.dumps(report,indent=2),path)
     return report
+
+
+def ui(plugin):
+    u=c.WinDLL('user32')
+    u.CreateWindowExW.restype=P
+    w=u.CreateWindowExW(0,'STATIC','',0,0,0,1000,900,None,None,None,None)
+    assert w
+    try:
+        for i in range(3):
+            box=P()
+            plugin.call(13,ptr=c.byref(box))
+            assert box.value
+            plugin.call(14,ptr=w)
+            assert u.GetWindow(P(w),5)
+            plugin.call(15)
+    finally:
+        u.DestroyWindow(P(w))
+
+
+def exercise(name):
+    with Plugin(BIN/(name+'.dll')) as plugin:
+        assert all(0<=value<=1 for value in plugin.defaults.values())
+        for sr in [44100,48000,96000]:
+            x=fixture(sr)[:,:sr//4]
+            silent=plugin.render(np.zeros_like(x),sr)
+            assert np.max(abs(silent))<1e-4,(name,'silence',abs(silent).max())
+            y=plugin.render(x,sr)
+            assert .0001<np.max(abs(y))<2,(name,'peak',abs(y).max())
+            other=plugin.render(x,sr,block=128)
+            assert np.max(abs(y-other))<.0001,(name,'batch',np.max(abs(y-other)))
+            if name in ('Atlas','Planar'):
+                clean=plugin.render(x,sr,dict(Listen=.2))
+                delta=plugin.render(x,sr,dict(Listen=.4))
+                assert np.max(abs(y-clean-delta))<1e-5
+                if name=='Atlas':
+                    active=plugin.render(x,sr,dict(Open=0,Voice=1,BassDef=1))
+                    assert np.max(abs(active-y))>.001
+            if name=='HiFiTube':
+                fn=plugin.lib.HiFiTubeSolverFailures
+                fn.argtypes=[P]
+                assert fn(plugin.q)==0
+        if plugin.e.flags&1:
+            ui(plugin)
+    print(name,'OK',flush=True)
+
+
+def deployment():
+    import stack
+    with tempfile.TemporaryDirectory(prefix='Stack Overdrive ') as temp:
+        apo=Path(temp)
+        config=apo/'config/config.txt'
+        config.parent.mkdir()
+        original=b'\xef\xbb\xbf# synthetic\r\nPreamp: -5 dB'
+        config.write_bytes(original)
+        one,two=str(uuid.uuid4()),str(uuid.uuid4())
+        first=load_profile('neutral')
+        second=load_profile('h3')
+        saved=stack.LOCAL
+        stack.LOCAL=apo/'drafts'
+        try:
+            deploy(apo,one,first)
+            assert config.read_bytes()==original
+            def apply(guid,p=None):
+                deploy(apo,guid,p,True,sandbox=True)
+            apply(one,first)
+            before=digest(config)
+            apply(one,first)
+            assert before==digest(config)
+            apply(two,first)
+            assert len(list(config.parent.glob('StackOverdrive/*/chain.txt')))==2
+            capture(apo,one,'roundtrip')
+            snap=load_profile(str(stack.LOCAL/'roundtrip.json'))
+            assert render_config(snap)[1]==render_config(first)[1]
+            apply(one,second)
+            apply(two)
+            apply(one)
+            assert config.read_bytes()==original
+            apply(one,second)
+            config.write_bytes(config.read_bytes().replace(b'Device: all',b'Device:   all'))
+            try:
+                apply(one)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError('edited block removed')
+            for bad in [dict(Drive=3),dict(Unknown=0),dict(Listen=.4),dict(Mix=float('nan'))]:
+                p=load_profile('lab')
+                p['chain'][0]['params']=bad
+                try:
+                    validate(p)
+                except ValueError:
+                    continue
+                raise AssertionError(bad)
+        finally:
+            stack.LOCAL=saved
+
+
+def suite():
+    import io
+    ids=set()
+    for name in PLUGINS:
+        with Plugin(BIN/(name+'.dll')) as plugin:
+            assert plugin.e.uid not in ids
+            ids.add(plugin.e.uid)
+        subprocess.run([sys.executable,'-m','tools.check',name],cwd=ROOT,check=True,timeout=100)
+    subprocess.run([sys.executable,str(ROOT/'tests/ember.py')],cwd=ROOT,check=True,timeout=100)
+    with contextlib.redirect_stdout(io.StringIO()):
+        deployment()
+        for k in ['neutral','he400se','h3','lab']:
+            result=probe(load_profile(k))
+            assert 0<result['peak']<1
+    print('OK: DSP, interfaces, perfis, isolamento de duas saidas, captura e rollback.')
+
+
+if __name__=='__main__':
+    assert sys.argv[1] in PLUGINS
+    exercise(sys.argv[1])

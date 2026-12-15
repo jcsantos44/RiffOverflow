@@ -315,7 +315,7 @@ def verify(apo,device,rate):
 def main():
     parser=argparse.ArgumentParser(description='Stack Overdrive / laboratorio DSP')
     cmd=parser.add_subparsers(dest='cmd',required=True)
-    for name in ('doctor','build','inspect','new','plan','install','rollback','probe','capture','interview','verify'):
+    for name in ('doctor','build','inspect','test','new','plan','install','rollback','probe','capture','interview','verify'):
         p=cmd.add_parser(name)
         if name in ('doctor','install','rollback','capture','verify'):
             p.add_argument('--apo',type=Path,default=APO)
@@ -355,6 +355,11 @@ def main():
         verify(a.apo,a.device,a.rate)
     elif a.cmd=='capture':
         capture(a.apo,a.device,a.slug)
+    elif a.cmd=='test':
+        require(not sys.flags.optimize,'Execute sem -O')
+        package_files()
+        from tools.check import suite
+        suite()
     else:
         profile=load_profile(a.profile)
         if a.cmd=='new':
