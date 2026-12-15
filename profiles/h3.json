@@ -1,0 +1,45 @@
+{
+  "name": "QCY H3 / P2",
+  "chain": [
+    {
+      "plugin": "Atlas",
+      "enabled": true,
+      "params": {
+        "Impact": 1.0,
+        "Snap": 0.734,
+        "Tight": 0.55,
+        "Protect": 0.94,
+        "Split": 1.0,
+        "Sharp": 0.84,
+        "Texture": 0.945,
+        "High": 0.359,
+        "Sense": 1.0,
+        "Bass": 0.383,
+        "Ring": 0.227,
+        "Studio": 1.0,
+        "Floor": 0.898,
+        "Quality": 1.0,
+        "Mix": 1.0,
+        "Output": 1.0,
+        "Rumble": 0.52,
+        "Listen": 0.0,
+        "PreA": 0.05,
+        "PreB": 0.05,
+        "Open": 0.699,
+        "SubHit": 1.0,
+        "Cymbal": 1.0,
+        "Even": 0.666667,
+        "Round": 0.666667,
+        "BassDef": 0.68,
+        "Guitar": 0.7,
+        "Voice": 0.5,
+        "Contour": 1
+      }
+    },
+    {
+      "plugin": "Ember",
+      "enabled": false,
+      "params": {}
+    }
+  ]
+}

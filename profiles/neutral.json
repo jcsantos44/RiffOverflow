@@ -1,0 +1,32 @@
+{
+  "name": "Ponto de partida / estereo",
+  "chain": [
+    {
+      "plugin": "Atlas",
+      "enabled": true,
+      "params": {
+        "Contour": 0,
+        "Open": 0,
+        "Even": 0,
+        "Round": 0,
+        "Guitar": 0,
+        "Voice": 0,
+        "SubHit": 0,
+        "Cymbal": 0,
+        "Rumble": 0,
+        "BassDef": 0,
+        "Output": 0.47,
+        "Mix": 0.6,
+        "Impact": 0.33,
+        "Snap": 0.27,
+        "Tight": 0.24,
+        "Texture": 0.12
+      }
+    },
+    {
+      "plugin": "Ember",
+      "enabled": false,
+      "params": {}
+    }
+  ]
+}
