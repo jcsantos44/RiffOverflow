@@ -8,6 +8,7 @@ Escolha primeiro a conexão e depois o modelo. Cada entrada do [catálogo](../de
 |---|---|---|
 | QCY H3 passivo, P2 na MiniFuse 1 | [h3](../profiles/h3.json) | Atlas com o contorno H3 e a caixa aprovada. Ember desligado no Default |
 | QCY H3 passivo, P2 na MiniFuse 1 | [h3-ember](../profiles/h3-ember.json) | Atlas com o ajuste de comparação posterior. Ember com saturação par, pronto para ativar |
+| HiFiMAN HE400se no FiiO KA11 | [he400se-studio](../profiles/he400se-studio.json) | Atlas com Contour em zero e Ember desligado com Mix em 27%. Painéis completos do Afterglow |
 | HiFiMAN HE400se no FiiO KA11 | [he400se](../profiles/he400se.json) | Planar com ataque multibanda e proteção vocal |
 | HE400se na MiniFuse 1 | [he400se-u10](../profiles/he400se-u10.json) | TubeColor v2 com a configuração U10 |
 | HE400se na MiniFuse 1 | [he400se-tube](../profiles/he400se-tube.json) | HiFiTube v3 com seção de tonalidade ligada |
@@ -19,6 +20,8 @@ Os perfis de fone vêm dos controles salvos, de comparações de escuta e de tes
 - **H3** — No perfil h3-ember, PreA está em −14,8 dB e PreB em −14 dB. O Ember foi salvo com Drive de 42 dB e Odd em zero. A cópia da biblioteca começa com ele desligado. Comece com volume reduzido. Para comparar distorção, mantenha o mesmo Atlas e alterne o A/B no Ember.
 - **HE400se** — As três opções valvuladas são alternativas independentes. Foram extraídos somente os parâmetros dos VSTs, inclusive quando divergiam de comentários antigos. Pré-amplificações externas, EQ linear e outras bibliotecas ficaram de fora. O nível final pode diferir da cadeia original.
 - **Sennheiser HD 350BT** — Referência em Bluetooth estéreo, Smart Control plano. A comparação existente usava EQ linear. Use `neutral` como ponto de partida até validar um perfil não linear próprio.
+
+Para identificar a cadeia de uma variante execute `python stack.py guide he400se-studio --json`. Confira o campo `afterglow_panels`. A biblioteca cobre combinações de modelo, conexão e finalidade. Uma nova saída pode reutilizar os dois plugins com outros valores. Consulte o [roteiro de extensão](Dispositivos.md) antes de adaptar o DSP.
 
 ## Como reutilizar
 

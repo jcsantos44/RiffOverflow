@@ -81,18 +81,19 @@ python stack.py plan local/meu-fone.json
 
 O assistente pergunta sobre a conexão e o primeiro ajuste que você quer testar. O arquivo fica em `local/`, fora do Git. Nenhum desses comandos modifica o APO.
 
-Para usar um assistente de programação, abra o projeto e peça que leia [AGENTS.md](AGENTS.md) e o [roteiro para novos dispositivos](docs/Dispositivos.md). Um bom pedido inicial é este.
+Para usar um assistente de programação, abra o projeto e peça que leia [AGENTS.md](AGENTS.md). O [roteiro para novos dispositivos](docs/Dispositivos.md) inclui um exemplo completo de novo dispositivo, migração das DLLs antigas e critérios para alterar o DSP. Use `python stack.py guide neutral` para conferir a cadeia e `python stack.py guide local/meu-fone.json --json` para analisar um rascunho. O relatório usa o perfil escolhido e os parâmetros do pacote local.
 
 > Identifique minha saída em modo de leitura. Pergunte pelo modelo, pela conexão e pelo trecho que quero melhorar. Crie uma variação local de neutral, compare com a base em memória e mostre o plano antes de instalar. Preserve meus filtros atuais.
 
 ## Escolha um perfil
 
-A [biblioteca de dispositivos](docs/Biblioteca.md) reúne sete perfis reutilizáveis, as condições de escuta e duas varreduras acústicas da sala. O catálogo distingue medições de ajustes por preferência. Consulte-o antes de criar uma variante para o mesmo equipamento.
+A [biblioteca de dispositivos](docs/Biblioteca.md) reúne oito perfis reutilizáveis, as condições de escuta e duas varreduras acústicas da sala. O catálogo distingue medições de ajustes por preferência. Consulte-o antes de criar uma variante para o mesmo equipamento.
 
 ~~~powershell
 python stack.py library
 python stack.py library h3
 python stack.py library he400se --json
+python stack.py guide he400se-studio --json
 python stack.py new he400se-character meu-he400se
 ~~~
 
@@ -189,11 +190,11 @@ python stack.py verify --device $saida --rate 48000
 
 Troque `48000` pela taxa da saída. O verificador executa o Benchmark do APO e procura as DLLs ativas no log. Se todos os efeitos estiverem desligados, como no perfil `lab`, não haverá uma DLL ativa para verificar.
 
-Por compatibilidade, o RiffOverflow preserva o nome interno `StackOverdrive` nas pastas e nos blocos do APO. Reabra o Editor, siga esse *Include* e abra o painel do plugin. Comece em volume baixo. Use *Delta* para conferir o que mudou. O A/B interno mantém os outros plugins da cadeia ativos.
+Por compatibilidade, o RiffOverflow preserva o nome interno `StackOverdrive` nas pastas e nos blocos do APO. Para Atlas seguido de Ember, abra o Afterglow com `python stack.py scope`. Para outras cadeias, siga o *Include* no Editor. Comece em volume baixo. Use *Delta* para conferir o que mudou. O A/B interno mantém os outros plugins da cadeia ativos.
 
 ## Guarde ou desfaça os ajustes
 
-Para salvar uma variação, volte a *Processado*, salve o Editor e escolha um nome novo.
+Para guardar uma variação portátil, volte a *Processado* nos dois efeitos, aplique no Afterglow e escolha um nome novo para a captura.
 
 ~~~powershell
 python stack.py capture meu-fone-v3 --device $saida
