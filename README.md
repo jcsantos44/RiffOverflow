@@ -4,7 +4,63 @@
 
 Quer dar mais ataque ao bumbo sem engrossar o baixo o tempo todo? Comece pelo **Atlas**. Quer ouvir a diferença entre distorção par e ímpar? Abra o **Ember** e compare os modos *Triodo* e *Push-pull*.
 
-[Primeiro uso](#primeiro-uso) · [Perfis](#escolha-um-perfil) · [Instalação](#instale-em-uma-saída) · [Desenvolvimento](#desenvolvimento)
+[Galeria](#galeria) · [Primeiro uso](#primeiro-uso) · [Perfis](#escolha-um-perfil) · [Instalação](#instale-em-uma-saída) · [Desenvolvimento](#desenvolvimento)
+
+## Galeria
+
+| [Atlas · Ataque por frequência](docs/images/Atlas.png) | [Ember · Distorção harmônica](docs/images/Ember.png) |
+| --- | --- |
+| [![Atlas com reforços nos graves e agudos e cortes nos médios altos](docs/images/Atlas.png)](docs/images/Atlas.png) | [![Ember com a forma de onda e os harmônicos de H2 a H12](docs/images/Ember.png)](docs/images/Ember.png) |
+| O azul mostra o espectro de entrada. Acima da linha de 0 dB, o verde mostra os reforços. Abaixo dela, o laranja marca os cortes. | À esquerda, compare as formas de onda. À direita, veja como o preset Válvula quente distribui a energia entre harmônicos pares em laranja e ímpares em turquesa. |
+
+Clique nas imagens para abrir os painéis em tamanho original. Os gráficos usam sinais sintéticos processados em memória. O Ember usa seu teste interno de 1 kHz a −18 dBFS.
+
+<details>
+<summary><strong>Planar</strong> · Compare o mesmo ataque com o Atlas</summary>
+
+O Planar usa o perfil HE400se e o Atlas usa o perfil H3. No mesmo instante do teste a 48 kHz, observe a diferença acima de 10 kHz. Confira também a escala vertical de cada gráfico.
+
+![Planar com o perfil HE400se e cortes nos agudos](docs/images/Planar.png)
+
+</details>
+
+<details>
+<summary><strong>AutoSnap, Snap, Impact e Transient</strong> · Controle de ataque e cauda</summary>
+
+**AutoSnap** detecta em quais bandas o som cresce de repente.
+
+![AutoSnap com sensibilidade e piso por banda](docs/images/AutoSnap.png)
+
+**Snap** permite escolher a frequência central e a largura da faixa.
+
+![Snap com o centro ajustado em 83,47 Hz](docs/images/Snap.png)
+
+**Impact** ajusta a duração do ataque e a recuperação do ganho.
+
+![Impact com resposta, corpo e recuperação](docs/images/Impact.png)
+
+**Transient** reúne os três controles básicos de ataque, corte de cauda e mistura.
+
+![Transient com três controles estéreo vinculados](docs/images/Transient.png)
+
+</details>
+
+<details>
+<summary><strong>Tube, HiFiTube e TubeColor</strong> · Saturação e timbre</summary>
+
+**Tube** permite ajustar separadamente a contribuição de harmônicos pares e ímpares.
+
+![Tube com controles de polaridade, peso e brilho](docs/images/Tube.png)
+
+**HiFiTube** expõe a realimentação e o tempo de recuperação do estágio de triodo.
+
+![HiFiTube com comparação limpa e medidores de nível](docs/images/HiFiTube.png)
+
+**TubeColor** combina uma família de válvulas com ajustes de drive, polarização e mistura.
+
+![TubeColor com a família 6A2 selecionada](docs/images/TubeColor.png)
+
+</details>
 
 ## Primeiro uso
 
