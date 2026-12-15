@@ -96,6 +96,31 @@ def build(selected):
                                    if (BUILD/(p+'.dll')).is_file()})
 
 
+def load_profile(name):
+    path = ROOT/'profiles'/(name+'.json') if name in ['neutral','h3','he400se','lab'] else Path(name)
+    profile = json.loads(path.read_text(encoding='utf-8-sig'))
+    return validate(profile)
+
+
+def validate(profile):
+    require(isinstance(profile,dict) and set(profile)=={'name','chain'},'Formato: name + chain')
+    require(isinstance(profile['name'],str) and profile['name'].strip(),'Nome vazio')
+    steps = profile['chain']
+    require(isinstance(steps,list) and steps,'Cadeia vazia')
+    catalog = json.loads((BIN/'parameters.json').read_text(encoding='utf8'))
+    seen = set()
+    for step in steps:
+        require(isinstance(step,dict) and set(step)=={'plugin','enabled','params'},'Etapa invalida')
+        p = step['plugin']
+        require(p in PLUGINS and p in catalog and p not in seen,f'DLL desconhecida, repetida ou ausente: {p}')
+        seen.add(p)
+        require(type(step['enabled']) is bool and isinstance(step['params'],dict),'enabled/params invalidos')
+        for k,v in step['params'].items():
+            require(k in catalog[p]['params'] and type(v) in (int,float) and 0<=v<=1,
+                    f'{p}.{k} desconhecido ou fora de 0..1')
+        require(step['params'].get('Listen',0)==0,'Salve em Processado, sem solo/Delta')
+    return profile
+
 def package_files():
     catalog=json.loads((BIN/'parameters.json').read_text(encoding='utf8'))
     for name,entry in catalog.items():
@@ -105,15 +130,48 @@ def package_files():
     return catalog
 
 
+def render_config(profile,scope=''):
+    stamp=hashlib.sha256(scope.encode())
+    catalog=package_files()
+    for step in profile['chain']:
+        stamp.update(catalog[step['plugin']]['sha256'].encode())
+        stamp.update(bytes([step['enabled']]))
+        params = {**catalog[step['plugin']]['params'], **step['params']}
+        for k,v in params.items():
+            stamp.update(f'{k}={v:.8f};'.encode())
+    version=stamp.hexdigest()[:16]
+    lines=[]
+    for step in profile['chain']:
+        name=step['plugin']
+        values={**catalog[name]['params'],**step['params']}
+        params=' '.join(f'{k} {v:.8f}'.rstrip('0').rstrip('.') for k,v in values.items())
+        prefix='' if step['enabled'] else '# '
+        lines.append(prefix+rf'VSTPlugin: Library ..\config\StackOverdrive\{version}\{name}.dll '+params)
+    return version,'\r\n'.join(lines)+'\r\n'
+
+
+def write_local(profile,slug):
+    require(re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,47}',slug),'Use slug ASCII simples.')
+    path=LOCAL/(slug+'.json')
+    require(not path.exists() and not path.is_reserved(),'Escolha outro nome de perfil.')
+    profile['name']=slug
+    save(path,profile)
+    print(path)
+
+
 def main():
     parser=argparse.ArgumentParser(description='Stack Overdrive / laboratorio DSP')
     cmd=parser.add_subparsers(dest='cmd',required=True)
-    for name in ('doctor','build','inspect'):
+    for name in ('doctor','build','inspect','new','plan'):
         p=cmd.add_parser(name)
         if name in ('doctor','install','rollback','capture','verify'):
             p.add_argument('--apo',type=Path,default=APO)
+        if name in ('new','plan','install','probe'):
+            p.add_argument('profile',help='neutral, h3, he400se, lab ou arquivo JSON')
         if name=='build':
             p.add_argument('plugin',nargs='?',choices=PLUGINS)
+        if name=='new':
+            p.add_argument('slug')
         if name=='inspect':
             p.add_argument('plugin',choices=PLUGINS)
     a=parser.parse_args()
@@ -124,6 +182,12 @@ def main():
         build([a.plugin] if a.plugin else PLUGINS)
     elif a.cmd=='inspect':
         print(json.dumps(package_files()[a.plugin],indent=2))
+    else:
+        profile=load_profile(a.profile)
+        if a.cmd=='new':
+            write_local(profile,a.slug)
+        elif a.cmd=='plan':
+            print(render_config(profile)[1])
 
 
 if __name__=='__main__':
