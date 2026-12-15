@@ -17,5 +17,5 @@ jobs:
       - run: python stack.py pack
       - uses: actions/upload-artifact@v4
         with:
-          name: StackOverdrive-win-x64
+          name: RiffOverflow-win-x64
           path: dist/*.zip

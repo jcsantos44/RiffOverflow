@@ -1,4 +1,4 @@
-# Como trabalhar no Stack Overdrive
+# Como trabalhar no RiffOverflow
 
 Atenda na língua do usuário. Antes de modificar código ou a configuração, identifique se o pedido é para escutar, entender, criar um perfil, investigar uma regressão ou desenvolver DSP. Consulte a documentação específica. Preserve decisões e preferências já dadas.
 

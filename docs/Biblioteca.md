@@ -48,7 +48,7 @@ Na varredura longa, a mediana em 44,19 Hz foi −9,34 dB. A 125 Hz, foi +5,62 dB
 
 ## Como cadastrar outro dispositivo
 
-1. Crie uma cópia com `new` ou `interview`. Compare uma mudança por vez. Para capturar o painel de uma instalação gerenciada pelo Stack Overdrive, siga [Operação](Operacao.md).
+1. Crie uma cópia com `new` ou `interview`. Compare uma mudança por vez. Para capturar o painel de uma instalação gerenciada pelo RiffOverflow, siga [Operação](Operacao.md).
 2. Depois de validar, revise o JSON sem informações pessoais e salve em `profiles/<chave>.json`. Use nomes curtos em minúsculas com números, hífen ou sublinhado. Evite nomes usados por outras bases.
 3. Adicione a ficha em `devices/catalog.json` com model, origin, notes, profiles e measurements. Cada variante tem route, path e purpose. Use wired, bluetooth ou speakers em path. Mantenha o nome da chave do perfil idêntico ao do arquivo, sem extensão.
 4. Guarde curvas próprias em CSV somente se houver medição real e autorização para compartilhar. Use as mesmas colunas dos CSVs de exemplo para varreduras equivalentes. Se o ensaio não for comparável, documente a diferença e adapte o validador, sem inventar canais ou flags. Deixe measurements vazio para ajustes de escuta.

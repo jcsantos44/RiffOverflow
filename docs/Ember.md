@@ -1,6 +1,6 @@
 # Ember Harmonic Lab
 
-VST2 x64 estéreo para Equalizer APO. Em StackOverdrive, ligue o bloco Ember depois do Auto Snap e abra o painel. Antes de comparar presets, reduza o volume da interface. O nível de saída varia com o material e a saturação.
+VST2 x64 estéreo para Equalizer APO. No RiffOverflow, ligue o bloco Ember depois do Auto Snap e abra o painel. Antes de comparar presets, reduza o volume da interface. O nível de saída varia com o material e a saturação.
 
 ## Experimentos
 

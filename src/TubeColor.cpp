@@ -201,7 +201,7 @@ static intptr_t __cdecl dispatcher(AEffect* e,int32_t op,int32_t index,intptr_t 
     case kMainsChanged: if(s)resetDSP(s); return 1;
     case kGetEffectName: if(ptr) strncpy_s((char*)ptr,64,"Tube Color U10",_TRUNCATE); return 1;
     case kGetProductString: if(ptr) strncpy_s((char*)ptr,64,"Tube Color U10",_TRUNCATE); return 1;
-    case kGetVendorString: if(ptr) strncpy_s((char*)ptr,64,"Stack Overdrive",_TRUNCATE); return 1;
+    case kGetVendorString: if(ptr) strncpy_s((char*)ptr,64,"RiffOverflow",_TRUNCATE); return 1;
     case kGetVendorVersion: return 200;
     case kGetParamName: if(ptr && index>=0&&index<kParamCount) strncpy_s((char*)ptr,8,paramNames[index],_TRUNCATE); return 1;
     case kGetParamDisplay: if(ptr&&s) formatParam(s,index,(char*)ptr,8); return 1;

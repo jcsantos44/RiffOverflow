@@ -39,7 +39,7 @@ class Scope:
     def __init__(self, root):
         import tkinter as tk
         self.tk, self.root = tk, root
-        root.title('Stack Overdrive   /   Afterglow')
+        root.title('RiffOverflow   /   Afterglow')
         root.resizable(False, False)
         self.canvas = c = tk.Canvas(root, width=978, height=608, bg=BG, highlightthickness=0)
         c.pack()
@@ -51,7 +51,7 @@ class Scope:
         self.pointer = None
         self.last = 0
         self.label(28, 29, 'AFTERGLOW', INK, 17, True)
-        self.label(203, 30, 'STACK OVERDRIVE   /   88 BANDAS', DIM, 9, True)
+        self.label(203, 30, 'RIFFOVERFLOW   /   88 BANDAS', DIM, 9, True)
         for x, width, name, command in [(560,180,'Fonte automática',self.switch),
                                         (756,188,'Congelar   [Espaço]',self.toggle)]:
             b = tk.Button(c, text=name, command=command, bg=GRID, fg=INK, bd=0,

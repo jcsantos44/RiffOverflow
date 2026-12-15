@@ -1,6 +1,6 @@
-# Stack Overdrive
+# RiffOverflow
 
-**Dez efeitos não lineares para testar, ajustar e usar no Equalizer APO.** O Stack Overdrive combina processadores estéreo em C++ com ferramentas de linha de comando para criar perfis por saída, comparar versões sem tocar áudio e desfazer uma instalação.
+**Dez efeitos não lineares para testar, ajustar e usar no Equalizer APO.** O RiffOverflow combina processadores estéreo em C++ com ferramentas de linha de comando para criar perfis por saída, comparar versões sem tocar áudio e desfazer uma instalação.
 
 Quer dar mais ataque ao bumbo sem engrossar o baixo o tempo todo? Comece pelo **Atlas**. Quer ouvir a diferença entre distorção par e ímpar? Abra o **Ember** e compare os modos *Triodo* e *Push-pull*.
 
@@ -68,8 +68,8 @@ Use Windows x64 e [Python de 64 bits](https://www.python.org/downloads/windows/)
 
 | O que você tem | Como começar |
 |---|---|
-| `StackOverdrive-win-x64.zip` | Extraia em uma pasta própria. As DLLs estão em `bin/`. Pule a compilação. |
-| Checkout Git ou `StackOverdrive-source.zip` | Instale [Visual Studio Build Tools](https://visualstudio.microsoft.com/downloads/) com desenvolvimento para desktop com C++, MSVC x64 e Windows SDK. Execute `python stack.py build`. |
+| `RiffOverflow-win-x64.zip` | Extraia em uma pasta própria. As DLLs estão em `bin/`. Pule a compilação. |
+| Checkout Git ou `RiffOverflow-source.zip` | Instale [Visual Studio Build Tools](https://visualstudio.microsoft.com/downloads/) com desenvolvimento para desktop com C++, MSVC x64 e Windows SDK. Execute `python stack.py build`. |
 
 Abra o PowerShell na pasta que contém `stack.py`. Para descobrir as saídas disponíveis e criar seu primeiro perfil, execute os comandos abaixo.
 
@@ -158,7 +158,7 @@ python stack.py verify --device $saida --rate 48000
 
 Troque `48000` pela taxa da saída. O verificador executa o Benchmark do APO e procura as DLLs ativas no log. Se todos os efeitos estiverem desligados, como no perfil `lab`, não haverá uma DLL ativa para verificar.
 
-Reabra o Editor, siga o *Include* de StackOverdrive e abra o painel do plugin. Comece em volume baixo. Use *Delta* para conferir o que mudou. O A/B interno mantém os outros plugins da cadeia ativos.
+Por compatibilidade, o RiffOverflow preserva o nome interno `StackOverdrive` nas pastas e nos blocos do APO. Reabra o Editor, siga esse *Include* e abra o painel do plugin. Comece em volume baixo. Use *Delta* para conferir o que mudou. O A/B interno mantém os outros plugins da cadeia ativos.
 
 ## Guarde ou desfaça os ajustes
 
@@ -201,7 +201,7 @@ A suíte testa o processamento, os painéis e a instalação em uma configuraç�
 
 ## Licença
 
-Stack Overdrive é distribuído sob a [GNU General Public License, versão 2](LICENSE), exclusivamente (`GPL-2.0-only`). O projeto é fornecido sem garantia.
+RiffOverflow é distribuído sob a [GNU General Public License, versão 2](LICENSE), exclusivamente (`GPL-2.0-only`). O projeto é fornecido sem garantia.
 
 ## AI Disclaimer
 

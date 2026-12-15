@@ -1,4 +1,4 @@
-"""Stack Overdrive: Windows x64. All commands are offline."""
+"""RiffOverflow: Windows x64. All commands are offline."""
 import argparse
 import hashlib
 import json
@@ -286,7 +286,7 @@ def write_local(profile,slug):
 def pack():
     catalog=package_files()
     require(set(catalog)==set(PLUGINS),'Faca o build completo primeiro.')
-    dst=ROOT/'dist/StackOverdrive-win-x64.zip'
+    dst=ROOT/'dist/RiffOverflow-win-x64.zip'
     dst.parent.mkdir(exist_ok=True)
     files=[ROOT/n for n in ('stack.py','README.md','AGENTS.md','requirements.txt','LICENSE','tools/compile.cmd')]
     for pattern in ['devices/*.json','devices/*.csv','src/*.cpp','src/*.h','docs/*.md','profiles/*.json','tools/*.py','tests/*.py']:
@@ -334,7 +334,7 @@ def verify(apo,device,rate):
 
 
 def main():
-    parser=argparse.ArgumentParser(description='Stack Overdrive / laboratorio DSP')
+    parser=argparse.ArgumentParser(description='RiffOverflow / laboratorio DSP')
     cmd=parser.add_subparsers(dest='cmd',required=True)
     for name in ('scope','library','doctor','build','inspect','test','pack','new','plan','install','rollback','probe','capture','interview','verify'):
         p=cmd.add_parser(name)
