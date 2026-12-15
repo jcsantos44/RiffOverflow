@@ -69,3 +69,9 @@ python stack.py pack
 - [Polinômios de Chebyshev](https://csound.com/docs/manual/chebyshevpoly.html)
 
 Essas referências orientam experimentos. O projeto combina implementações próprias e aproximações.
+
+## Atlas compartilhado
+
+O Atlas 1002 acrescenta Bus ao fim da lista de parâmetros VST. O valor normalizado seleciona um dos 256 registros do mapeamento de medidores. Zero fica reservado para o uso avulso. O instalador atribui os canais 1 a 255 às cadeias. O painel nativo, a captura de perfis e os presets do Afterglow preservam a atribuição local. Não inclua Bus nos JSONs portáveis.
+
+Cada instância tem seu próprio estado DSP. O canal só afeta a telemetria. O Ember não usa esse mapeamento. Os testes de instalação verificam o compartilhamento das DLLs, o isolamento dos canais, o bloqueio de rascunhos obsoletos e a restauração byte a byte.

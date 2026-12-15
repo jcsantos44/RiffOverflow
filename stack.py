@@ -120,6 +120,7 @@ def validate(profile):
         for k,v in step['params'].items():
             require(k in catalog[p]['params'] and type(v) in (int,float) and 0<=v<=1,
                     f'{p}.{k} desconhecido ou fora de 0..1')
+        require('Bus' not in step['params'],'Bus pertence a instalacao.')
         require(step['params'].get('Listen',0)==0,'Salve em Processado, sem solo/Delta')
     return profile
 
@@ -132,7 +133,11 @@ def package_files():
     return catalog
 
 
-def render_config(profile,scope=''):
+def library_dir(name,entry,version):
+    return 'bin\\'+entry['sha256'][:16] if name in ('Atlas','Ember') else version
+
+
+def render_config(profile,scope='',bus=0):
     stamp=hashlib.sha256(scope.encode())
     catalog=package_files()
     for step in profile['chain']:
@@ -146,9 +151,12 @@ def render_config(profile,scope=''):
     for step in profile['chain']:
         name=step['plugin']
         values={**catalog[name]['params'],**step['params']}
+        if name=='Atlas':
+            values['Bus']=bus/255
+        subdir=library_dir(name,catalog[name],version)
         params=' '.join(f'{k} {v:.8f}'.rstrip('0').rstrip('.') for k,v in values.items())
         prefix='' if step['enabled'] else '# '
-        lines.append(prefix+rf'VSTPlugin: Library ..\config\StackOverdrive\{version}\{name}.dll '+params)
+        lines.append(prefix+rf'VSTPlugin: Library ..\config\StackOverdrive\{subdir}\{name}.dll '+params)
     return version,'\r\n'.join(lines)+'\r\n'
 
 
@@ -158,7 +166,7 @@ def safe_path(root,path):
 
 
 def editor_open():
-    data=subprocess.check_output(['tasklist.exe','/FI','IMAGENAME eq Editor.exe','/FO','CSV','/NH'])
+    data=subprocess.check_output(['tasklist.exe','/FI','IMAGENAME eq Editor.exe','/FO','CSV','/NH'],creationflags=subprocess.CREATE_NO_WINDOW)
     return b'"editor.exe"' in data.lower()
 
 
@@ -189,7 +197,18 @@ def deploy(apo,device,profile=None,apply=False,sandbox=False):
     if profile is not None:
         if guid.encode() in raw.lower() or re.search(rb'(?im)^\s*VSTPlugin:',raw):
             print('ATENCAO: outras rotas ou VSTs existentes. Verifique sobreposicao antes de aplicar.')
+        from tools.meters import sources, POOL
+        channels=sources(base)
+        used={value[1] for value in channels.values() if isinstance(value,tuple) and value[0]==POOL}
         key,text=render_config(profile,guid)
+        if any(step['plugin']=='Atlas' for step in profile['chain']):
+            from tools.meters import slot
+            existing=safe_path(root,base/key/'chain.txt')
+            bus=slot(existing) if existing.is_file() else 0
+            if not bus or (bus in used and not (previous and key in previous['block'])):
+                bus=next((n for n in range(1,256) if n not in used),None)
+                require(bus is not None,'Sem canais livres para o Atlas.')
+            key,text=render_config(profile,guid,bus)
         folder=safe_path(root,base/key)
         chain=safe_path(root,folder/'chain.txt')
         if chain.exists():
@@ -211,10 +230,13 @@ def deploy(apo,device,profile=None,apply=False,sandbox=False):
             require(guid in devices(),'A saida nao esta ativa.')
     if profile is not None:
         folder.mkdir(parents=True,exist_ok=True)
+        installed=package_files()
         for step in profile['chain']:
             file=step['plugin']+'.dll'
             source=BIN/file
-            dst=safe_path(root,folder/file)
+            name=step['plugin']
+            dst=safe_path(root,base/library_dir(name,installed[name],key)/file)
+            dst.parent.mkdir(parents=True,exist_ok=True)
             if not dst.exists():
                 with dst.open('xb') as f:
                     f.write(source.read_bytes())
@@ -271,10 +293,14 @@ def capture(apo,device,slug):
         match=re.fullmatch(r'(#\s*)?VSTPlugin:\s+Library\s+(\S+)\s+(.+)',raw.strip(),re.I)
         require(match,'Edite somente os parametros na cadeia gerenciada.')
         file=Path(match[2])
-        require(file.suffix.lower()=='.dll' and file.parent.name==ref[1],'Biblioteca inesperada.')
+        require(file.suffix.lower()=='.dll' and (file.parent.name==ref[1] or
+                (file.stem in ('Atlas','Ember') and file.parent.parent.name=='bin' and
+                 re.fullmatch('[0-9a-f]{16}',file.parent.name))),'Biblioteca inesperada.')
         fields=match[3].split()
         require(len(fields)%2==0 and len(set(fields[::2]))==len(fields)//2,'Parametros invalidos.')
         steps.append(dict(plugin=file.stem,enabled=not match[1],params=dict(zip(fields[::2],map(float,fields[1::2])))))
+    for step in steps:
+        step['params'].pop('Bus',None)
     write_local(validate(dict(name=slug,chain=steps)),slug)
 
 
@@ -318,7 +344,7 @@ def verify(apo,device,rate):
     require(ref,'Recibo invalido')
     folder=apo/'config/StackOverdrive'/ref[1]
     lines=(folder/'chain.txt').read_text(encoding='utf-8-sig').splitlines()
-    active=[Path(l.split()[2]).name for l in lines if l.lstrip().lower().startswith('vstplugin:')]
+    active=[Path(l.split()[2]) for l in lines if l.lstrip().lower().startswith('vstplugin:')]
     require(active,'Todos os filtros estao desligados.')
     with tempfile.TemporaryDirectory() as d:
         out=Path(d)/'verify.wav'
@@ -331,7 +357,7 @@ def verify(apo,device,rate):
             if any(k in line.lower() for k in ('loaded library','peak','error','max output','cpu load')):
                 print(line)
         for file in active:
-            require(any(ref[1] in line and file.lower() in line.lower() for line in loaded),
+            require(any(str(file.parent.name+'/'+file.name).lower() in line.lower().replace('\\','/') for line in loaded),
                     f'Carregamento nao confirmado para {file}. Revise o log do Benchmark.')
         require(out.is_file() and out.stat().st_size>44,'WAV de saida vazio.')
     print('Benchmark offline confirmado. Valide a rota de reproducao no Windows.')

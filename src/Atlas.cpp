@@ -79,21 +79,21 @@ double clip(double x){return std::clamp(x,0.,1.);}
 double db(double x){return std::exp(.11512925465*x);}
 double bell(double f,double center,double width){double x=log2(std::max(f,1.)/center)/width;return exp(-.5*x*x);}
 struct Meter{volatile LONG seq;DWORD stamp,rate,mode;float input[B],gain[B],lim;};
-constexpr auto mapname=L"Global\\StackOverdrive_Atlas_1";
+constexpr auto mapname=L"Global\\RiffOverflow_Atlas_Buses_1";
 struct Link{
  HANDLE map=nullptr; Meter* data=nullptr;
  void close(){if(data)UnmapViewOfFile(data);if(map)CloseHandle(map);data=nullptr;map=nullptr;}
  ~Link(){close();}
  void open(bool writer){
   if(data)return;
-  static const auto channel=meterName(mapname);
+  constexpr DWORD bytes=256*sizeof(Meter);
   if(writer){
    PSECURITY_DESCRIPTOR sd=nullptr;
    if(!meterSecurity(&sd))return;
    SECURITY_ATTRIBUTES sa{sizeof(sa),sd,FALSE};
-   map=CreateFileMappingW(INVALID_HANDLE_VALUE,&sa,PAGE_READWRITE,0,sizeof(Meter),channel.c_str());LocalFree(sd);
-  }else map=OpenFileMappingW(FILE_MAP_READ,FALSE,channel.c_str());
-  if(map)data=(Meter*)MapViewOfFile(map,writer?FILE_MAP_WRITE:FILE_MAP_READ,0,0,sizeof(Meter));
+   map=CreateFileMappingW(INVALID_HANDLE_VALUE,&sa,PAGE_READWRITE,0,bytes,mapname);LocalFree(sd);
+  }else map=OpenFileMappingW(FILE_MAP_READ,FALSE,mapname);
+  if(map)data=(Meter*)MapViewOfFile(map,writer?FILE_MAP_WRITE:FILE_MAP_READ,0,0,bytes);
   if(!data)close();
  }
 };
@@ -497,6 +497,8 @@ struct Shaper{
  double sr=48000;int len=2048,pos=0,clock=0,lastMode=-1,lastQuality=0;
  Engine engines[3];Z ring[MAX]{},result[MAX]{};
  double limiter=1;View graph{};Link publisher,reader;Meter display{};
+ // Bus is installation metadata. It never participates in sound or presets.
+ std::atomic<int> bus{0};
  Shaper(){
   for(int i=0;i<N;i++)p[i]=float(spec[i].def);
   DWORD session=1;ProcessIdToSessionId(GetCurrentProcessId(),&session);
@@ -510,7 +512,7 @@ struct Shaper{
   graph=View{};
  }
  void share(int mode){
-  Meter* q=publisher.data;
+  Meter* q=publisher.data?publisher.data+bus.load():nullptr;
   if(q){
    InterlockedIncrement(&q->seq);q->stamp=GetTickCount();q->rate=DWORD(sr);q->mode=mode;
    q->lim=float(-20*log10(std::max(1e-9,limiter)));
@@ -521,8 +523,10 @@ struct Shaper{
  }
 };
 Shaper* state(AEffect* e){return static_cast<Shaper*>(e->object);}
-float get(AEffect* e,int i){return unsigned(i)<N?state(e)->p[i].load():0;}
-void set(AEffect* e,int i,float v){if(unsigned(i)<N&&std::isfinite(v))state(e)->p[i]=std::clamp(v,0.f,1.f);}
+float get(AEffect* e,int i){if(i==N)return state(e)->bus.load()/255.f;return unsigned(i)<N?state(e)->p[i].load():0;}
+void set(AEffect* e,int i,float v){
+ if(i==N&&std::isfinite(v)){state(e)->bus=int(round(std::clamp(v,0.f,1.f)*255));return;}
+ if(unsigned(i)<N&&std::isfinite(v))state(e)->p[i]=std::clamp(v,0.f,1.f);}
 double val(AEffect* e,int i){double x=spec[i].lo+(spec[i].hi-spec[i].lo)*get(e,i);return i==13||i==16?round(x):x;}
 void process(AEffect* e,float** in,float** out,int n){
  if(!in||!out||!in[0]||!in[1]||!out[0]||!out[1])return;
@@ -635,7 +639,7 @@ LRESULT CALLBACK panelProc(HWND w,UINT msg,WPARAM wp,LPARAM lp,UINT_PTR id,DWORD
  auto* s=(Shaper*)data;
  if(msg==WM_NCDESTROY){KillTimer(w,1);RemoveWindowSubclass(w,panelProc,id);s->panel=nullptr;s->reader.close();}
  if(msg==WM_TIMER){
-  s->reader.open(false);auto m=s->reader.data;
+  s->reader.open(false);auto m=s->reader.data?s->reader.data+s->bus.load():nullptr;
   if(m){
    LONG start=m->seq;MemoryBarrier();Meter copy;memcpy(&copy,m,sizeof(copy));MemoryBarrier();
    if(!(start&1)&&start==m->seq)memcpy(&s->display,&copy,sizeof(copy));
@@ -745,13 +749,16 @@ intptr_t dispatch(AEffect* e,int op,int i,intptr_t,void* ptr,float opt){
  case 1:closePanel(state(e));delete state(e);return 1;
  case 10:if(opt>=8000&&opt<=192000)state(e)->sr=opt;state(e)->reset();return 1;
  case 12:state(e)->reset();return 1;
- case 6:case 7:case 8:if(ptr&&unsigned(i)<N){
+ case 6:case 7:case 8:if(ptr&&i==N){
+  if(op==7)snprintf((char*)ptr,8,"%d",state(e)->bus.load());
+  else strncpy_s((char*)ptr,8,op==8?"Bus":"",_TRUNCATE);
+ }else if(ptr&&unsigned(i)<N){
   if(op==7)snprintf((char*)ptr,8,"%.2f",val(e,i));
   else strncpy_s((char*)ptr,8,op==8?spec[i].key:spec[i].unit,_TRUNCATE);
  }return 1;
  case 0:case 11:case 19:case 35:return 1;
  case 45:case 47:case 48:if(ptr)strncpy_s((char*)ptr,32,product,_TRUNCATE);return 1;
- case 49:return 1001;
+ case 49:return 1002;
  case 58:return 2400;
  default:return 0;
  }
@@ -760,6 +767,6 @@ intptr_t dispatch(AEffect* e,int op,int i,intptr_t,void* ptr,float opt){
 extern "C" __declspec(dllexport) AEffect* VSTPluginMain(Host host){
  auto* s=new(std::nothrow) Shaper();if(!s)return nullptr;
  auto& e=s->fx;e.magic=0x56737450;e.dispatcher=dispatch;e.numPrograms=1;e.numInputs=e.numOutputs=2;
- e.numParams=N;s->host=host;e.flags=17;e.object=s;e.uniqueID=0x53415431;e.version=1001;
+ e.numParams=N+1;s->host=host;e.flags=17;e.object=s;e.uniqueID=0x53415431;e.version=1002;
  e.setParameter=set;e.getParameter=get;e.processReplacing=process;s->reset();return &e;
 }
