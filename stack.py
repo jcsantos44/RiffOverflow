@@ -281,6 +281,24 @@ def write_local(profile,slug):
     print(path)
 
 
+def pack():
+    catalog=package_files()
+    require(set(catalog)==set(PLUGINS),'Faca o build completo primeiro.')
+    dst=ROOT/'dist/StackOverdrive-win-x64.zip'
+    dst.parent.mkdir(exist_ok=True)
+    files=[ROOT/n for n in ('stack.py','README.md','AGENTS.md','requirements.txt','LICENSE','tools/compile.cmd')]
+    for pattern in ['src/*.cpp','src/*.h','docs/*.md','profiles/*.json','tools/*.py','tests/*.py']:
+        files.extend(ROOT.glob(pattern))
+    require((ROOT/"src/Atlas.cpp").is_file(),"Empacote a partir dos fontes.")
+    with zipfile.ZipFile(dst,'w',zipfile.ZIP_DEFLATED) as z:
+        for path in sorted(files):
+            z.write(path,path.relative_to(ROOT))
+        for file in ['parameters.json']+[p+'.dll' for p in PLUGINS]:
+            z.write(BIN/file,'bin/'+file)
+    print(dst,digest(dst))
+
+
+
 def verify(apo,device,rate):
     """Use the real local APO configuration with file output only."""
     import tempfile
@@ -315,7 +333,7 @@ def verify(apo,device,rate):
 def main():
     parser=argparse.ArgumentParser(description='Stack Overdrive / laboratorio DSP')
     cmd=parser.add_subparsers(dest='cmd',required=True)
-    for name in ('doctor','build','inspect','test','new','plan','install','rollback','probe','capture','interview','verify'):
+    for name in ('doctor','build','inspect','test','pack','new','plan','install','rollback','probe','capture','interview','verify'):
         p=cmd.add_parser(name)
         if name in ('doctor','install','rollback','capture','verify'):
             p.add_argument('--apo',type=Path,default=APO)
@@ -355,6 +373,8 @@ def main():
         verify(a.apo,a.device,a.rate)
     elif a.cmd=='capture':
         capture(a.apo,a.device,a.slug)
+    elif a.cmd=='pack':
+        pack()
     elif a.cmd=='test':
         require(not sys.flags.optimize,'Execute sem -O')
         package_files()
