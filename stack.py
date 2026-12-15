@@ -150,6 +150,128 @@ def render_config(profile,scope=''):
     return version,'\r\n'.join(lines)+'\r\n'
 
 
+def safe_path(root,path):
+    require(path.resolve().is_relative_to(root.resolve()),'Destino fora de config')
+    return path
+
+
+def editor_open():
+    data=subprocess.check_output(['tasklist.exe','/FI','IMAGENAME eq Editor.exe','/FO','CSV','/NH'])
+    return b'"editor.exe"' in data.lower()
+
+
+def deploy(apo,device,profile=None,apply=False,sandbox=False):
+    guid='{'+str(uuid.UUID(device))+'}'
+    root=apo/'config'
+    cfg=safe_path(root,root/'config.txt')
+    original=cfg.read_bytes()
+    require(b'\0' not in original,'config.txt deve ser texto ASCII/UTF-8')
+    bom=b'\xef\xbb\xbf' if original.startswith(b'\xef\xbb\xbf') else b''
+    raw=original[len(bom):]
+    tag=guid.encode()
+    start=b'# StackOverdrive BEGIN '+tag
+    end=b'# StackOverdrive END '+tag
+    base=safe_path(root,root/'StackOverdrive')
+    note=safe_path(root,base/(guid+'.json'))
+    previous=None
+    if start in raw or end in raw or note.exists():
+        require(note.is_file(),'Bloco sem recibo. Revise manualmente.')
+        previous=json.loads(note.read_text(encoding='utf8'))
+        old=previous['block'].encode()
+        require(old.startswith(start+b'\r\n') and old.endswith(end+b'\r\n') and
+                raw.count(old)==raw.count(start)==raw.count(end)==1,'Bloco editado externamente. Revise antes de prosseguir.')
+        raw=raw.replace(old,b'',1)
+    elif profile is None:
+        raise ValueError('Nenhum bloco instalado para esta saida.')
+    # Leave bytes outside the managed block alone, including BOM and missing final newline.
+    if profile is not None:
+        if guid.encode() in raw.lower() or re.search(rb'(?im)^\s*VSTPlugin:',raw):
+            print('ATENCAO: outras rotas ou VSTs existentes. Verifique sobreposicao antes de aplicar.')
+        key,text=render_config(profile,guid)
+        folder=safe_path(root,base/key)
+        chain=safe_path(root,folder/'chain.txt')
+        if chain.exists():
+            require(chain.read_bytes()==text.encode(),'chain.txt foi editado. Salve a variante e use novo perfil.')
+        block=start+b'\r\nDevice: '+tag+b'\r\nInclude: StackOverdrive\\'+key.encode()+b'\\chain.txt\r\nDevice: all\r\n'+end+b'\r\n'
+        print(text.strip())
+        print(block.decode().strip())
+        # Prepend an explicit per-output selection, restoring the initial device scope.
+        raw=block+raw
+    else:
+        print('Desvincular somente StackOverdrive de',guid)
+    proposed=bom+raw
+    if not apply:
+        print('SIMULACAO. Nenhum arquivo modificado.')
+        return
+    if not sandbox:
+        require(not editor_open(),'Salve e feche o Configuration Editor para evitar sobrescrita.')
+        if profile is not None:
+            require(guid in devices(),'A saida nao esta ativa.')
+    if profile is not None:
+        folder.mkdir(parents=True,exist_ok=True)
+        for step in profile['chain']:
+            file=step['plugin']+'.dll'
+            source=BIN/file
+            dst=safe_path(root,folder/file)
+            if not dst.exists():
+                with dst.open('xb') as f:
+                    f.write(source.read_bytes())
+            require(digest(dst)==digest(source),'DLL ja existe com conteudo diferente.')
+        if not chain.exists():
+            with chain.open('xb') as f:
+                f.write(text.encode())
+    if proposed==original:
+        print('Configuracao ja aplicada.')
+        return
+    stamp=uuid.uuid4().hex
+    backup=safe_path(root,base/(stamp+'.bak'))
+    with backup.open('xb') as f:
+        f.write(original)
+    print('Backup local:',backup)
+    temp=root/('stack-'+stamp+'.tmp')
+    with temp.open('xb') as f:
+        f.write(proposed)
+    require(cfg.read_bytes()==original,'config.txt mudou. Repita a leitura.')
+    # Keep the old receipt in the backup set for recovery after a failed write.
+    if previous:
+        save(base/(stamp+'.json'),previous)
+    if profile is not None:
+        save(note,{'block':block.decode(),'backup':backup.name})
+    try:
+        os.replace(temp,cfg)
+    except OSError:
+        if previous:
+            save(note,previous)
+        elif note.exists():
+            note.unlink()
+        raise
+    if profile is None:
+        note.unlink()
+    print('OK. Verifique o Editor e a cadeia do dispositivo.')
+
+
+def capture(apo,device,slug):
+    guid='{'+str(uuid.UUID(device))+'}'
+    root=apo/'config'
+    note=safe_path(root,root/'StackOverdrive'/(guid+'.json'))
+    block=json.loads(note.read_text(encoding='utf8'))['block']
+    ref=re.search(r'Include: StackOverdrive\\([0-9a-f]{16})\\chain\.txt',block)
+    require(ref,'Recibo invalido')
+    path=safe_path(root,root/'StackOverdrive'/ref[1]/'chain.txt')
+    steps=[]
+    for raw in path.read_text(encoding='utf-8-sig').splitlines():
+        if not raw.strip():
+            continue
+        match=re.fullmatch(r'(#\s*)?VSTPlugin:\s+Library\s+(\S+)\s+(.+)',raw.strip(),re.I)
+        require(match,'Edite somente os parametros na cadeia gerenciada.')
+        file=Path(match[2])
+        require(file.suffix.lower()=='.dll' and file.parent.name==ref[1],'Biblioteca inesperada.')
+        fields=match[3].split()
+        require(len(fields)%2==0 and len(set(fields[::2]))==len(fields)//2,'Parametros invalidos.')
+        steps.append(dict(plugin=file.stem,enabled=not match[1],params=dict(zip(fields[::2],map(float,fields[1::2])))))
+    write_local(validate(dict(name=slug,chain=steps)),slug)
+
+
 def write_local(profile,slug):
     require(re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,47}',slug),'Use slug ASCII simples.')
     path=LOCAL/(slug+'.json')
@@ -162,13 +284,19 @@ def write_local(profile,slug):
 def main():
     parser=argparse.ArgumentParser(description='Stack Overdrive / laboratorio DSP')
     cmd=parser.add_subparsers(dest='cmd',required=True)
-    for name in ('doctor','build','inspect','new','plan','interview'):
+    for name in ('doctor','build','inspect','new','plan','install','rollback','capture','interview'):
         p=cmd.add_parser(name)
         if name in ('doctor','install','rollback','capture','verify'):
             p.add_argument('--apo',type=Path,default=APO)
         if name in ('new','plan','install','probe'):
             p.add_argument('profile',help='neutral, h3, he400se, lab ou arquivo JSON')
+        if name in ('install','rollback'):
+            p.add_argument('--device',required=True)
+            p.add_argument('--apply',action='store_true',help='efetiva a mudanca')
         if name=='interview':
+            p.add_argument('slug')
+        if name=='capture':
+            p.add_argument('--device',required=True)
             p.add_argument('slug')
         if name=='build':
             p.add_argument('plugin',nargs='?',choices=PLUGINS)
@@ -184,15 +312,21 @@ def main():
         build([a.plugin] if a.plugin else PLUGINS)
     elif a.cmd=='inspect':
         print(json.dumps(package_files()[a.plugin],indent=2))
+    elif a.cmd=='rollback':
+        deploy(a.apo,a.device,apply=a.apply)
     elif a.cmd=='interview':
         from tools.wizard import interview
         interview(a.slug)
+    elif a.cmd=='capture':
+        capture(a.apo,a.device,a.slug)
     else:
         profile=load_profile(a.profile)
         if a.cmd=='new':
             write_local(profile,a.slug)
         elif a.cmd=='plan':
             print(render_config(profile)[1])
+        elif a.cmd=='install':
+            deploy(a.apo,a.device,profile,a.apply)
 
 
 if __name__=='__main__':
