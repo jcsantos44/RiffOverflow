@@ -291,6 +291,7 @@ def pack():
     files=[ROOT/n for n in ('stack.py','README.md','AGENTS.md','requirements.txt','LICENSE','tools/compile.cmd')]
     for pattern in ['devices/*.json','devices/*.csv','src/*.cpp','src/*.h','docs/*.md','profiles/*.json','tools/*.py','tests/*.py']:
         files.extend(ROOT.glob(pattern))
+    files.extend(ROOT/'docs/images'/f'{plugin}.png' for plugin in PLUGINS)
     require((ROOT/"src/Atlas.cpp").is_file(),"Empacote a partir dos fontes.")
     with zipfile.ZipFile(dst,'w',zipfile.ZIP_DEFLATED) as z:
         for path in sorted(files):
