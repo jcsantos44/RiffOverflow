@@ -272,6 +272,7 @@ def meter_checks():
 
 def suite():
     meter_checks()
+    subprocess.run([sys.executable,str(ROOT/"tests/panels.py")],cwd=ROOT,check=True,timeout=65)
     import io
     ids=set()
     for name in PLUGINS:
