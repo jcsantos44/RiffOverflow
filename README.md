@@ -128,7 +128,19 @@ O monitor mantém até 100 quadros em memória e lê apenas a telemetria que o p
 
 Instale um perfil por saída usando o GUID correspondente. Dê nomes distintos aos perfis para reconhecer cada um no monitor. O APO aplica a cadeia da saída escolhida pelo Windows ou pelo aplicativo. O Afterglow limpa o histórico ao mudar de fonte. Conectar dois fones ao mesmo conector analógico exige seleção manual do perfil.
 
-As novas instalações do Atlas e do Planar separam os medidores por pasta de instalação, inclusive quando duas saídas usam o mesmo plugin. Instâncias antigas do mesmo modelo ainda compartilham o canal. O Afterglow também reconhece H3 Studio e HE 8.1.
+Atlas e Ember usam uma DLL por plugin e por versão, compartilhada entre saídas. Cada perfil guarda os parâmetros em seu próprio arquivo. O instalador separa os medidores do Atlas por canal e os do Planar por pasta. O Afterglow também reconhece H3 Studio e HE 8.1.
+
+### Ajustar perfis pelo Afterglow
+
+Clique em **Ajustar perfis** e selecione a saída no topo. Você pode editar mesmo em silêncio. O monitor segue a reprodução no modo automático. A edição permanece no perfil selecionado até você mudar de perfil.
+
+- **Ataque**, **Instrumentos** e **Mix e saída** controlam o Atlas. O contorno H3 em 0% desliga a ponderação específica do H3.
+- **Ember** e **Harmônicos** controlam a saturação. O botão do Ember liga ou desliga esse estágio.
+- **Original nos dois** mantém os ganhos de comparação e seleciona a escuta limpa em ambos os plugins. **Processado** restaura os modos de processamento. Os modos individuais atuam apenas no efeito aberto.
+- **Aplicar e salvar** grava o perfil selecionado no APO. A recarga pode causar uma breve pausa. Use **Desfazer aplicação** para alternar com a versão anterior ou **Recarregar** para descartar o rascunho.
+- **Salvar preset** guarda uma cópia local por saída, inclusive de um rascunho. **Abrir preset** recupera os parâmetros em modo processado. Confira o volume e clique em **Aplicar e salvar** para ouvir.
+
+O painel edita cadeias de Atlas seguido de Ember, inclusive com o Ember desligado. Deixe o Configuration Editor fechado enquanto aplica ajustes. O Afterglow verifica mudanças externas e conflitos diretos de saída. Includes aninhados e condições complexas exigem revisão manual.
 
 ## Compare em memória
 
