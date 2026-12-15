@@ -1,0 +1,20 @@
+{
+  "name": "HE400se / MiniFuse / Character",
+  "chain": [
+    {
+      "plugin": "HiFiTube",
+      "enabled": true,
+      "params": {
+        "Drive": 0.583333,
+        "Feedbk": 0.1,
+        "Recover": 0.5,
+        "Bass": 0.5,
+        "Treble": 0.5,
+        "Mix": 1.0,
+        "Output": 0.7,
+        "Tone": 0.0,
+        "Bypass": 0.0
+      }
+    }
+  ]
+}

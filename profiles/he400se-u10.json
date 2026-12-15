@@ -1,0 +1,16 @@
+{
+  "name": "HE400se / MiniFuse / U10",
+  "chain": [
+    {
+      "plugin": "TubeColor",
+      "enabled": true,
+      "params": {
+        "Tube": 0.5025,
+        "Mix": 0.908,
+        "Drive": 0.541,
+        "Bias": 0.585,
+        "Output": 0.298
+      }
+    }
+  ]
+}
