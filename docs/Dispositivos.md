@@ -12,6 +12,8 @@ Escolha só as que ainda não foram respondidas. Não peça que a pessoa remova 
 
 ## Caminho para um aparelho novo
 
+Antes de criar outro ajuste, confira a [biblioteca de dispositivos](Biblioteca.md). Se o modelo e a conexão coincidirem, o assistente permite copiar um dos perfis. Na dúvida, comece pela base genérica.
+
 Use `python stack.py new neutral meu-dac-p2`. Se a pessoa preferir perguntas pelo terminal, use `python stack.py interview meu-dac-p2`. Os parâmetros estão em local/meu-dac-p2.json. O nome local identifica a combinação. O GUID entra somente na implantação.
 
 - P2 passivo e USB com DSP podem exigir ajustes diferentes para o mesmo fone. Salve uma variante para cada caminho. Em Bluetooth mantenha ANC, EQ interno e modo de reprodução fixos durante o A/B.

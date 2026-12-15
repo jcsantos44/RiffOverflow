@@ -31,6 +31,17 @@ Para usar um assistente de programação, abra o projeto e peça que leia [AGENT
 
 ## Escolha um perfil
 
+A [biblioteca de dispositivos](docs/Biblioteca.md) reúne sete perfis reutilizáveis, as condições de escuta e duas varreduras acústicas da sala. O catálogo distingue medições de ajustes por preferência. Consulte-o antes de criar uma variante para o mesmo equipamento.
+
+~~~powershell
+python stack.py library
+python stack.py library h3
+python stack.py library he400se --json
+python stack.py new he400se-character meu-he400se
+~~~
+
+### Bases para começar
+
 | Perfil | Processamento inicial | Quando usar |
 |---|---|---|
 | [neutral](profiles/neutral.json) | Atlas com transientes leves, sem contorno H3 nem reforço de instrumentos | Primeiro teste com outro fone ou caixas |
