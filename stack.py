@@ -281,10 +281,41 @@ def write_local(profile,slug):
     print(path)
 
 
+def verify(apo,device,rate):
+    """Use the real local APO configuration with file output only."""
+    import tempfile
+    guid='{'+str(uuid.UUID(device))+'}'
+    note=apo/'config/StackOverdrive'/(guid+'.json')
+    require(note.is_file(),'Nao ha recibo para esta saida.')
+    block=json.loads(note.read_text(encoding='utf8'))['block']
+    require(block.encode() in (apo/'config/config.txt').read_bytes(),'Bloco ausente ou alterado')
+    ref=re.search(r'Include: StackOverdrive\\([0-9a-f]{16})\\chain\.txt',block)
+    require(ref,'Recibo invalido')
+    folder=apo/'config/StackOverdrive'/ref[1]
+    lines=(folder/'chain.txt').read_text(encoding='utf-8-sig').splitlines()
+    active=[Path(l.split()[2]).name for l in lines if l.lstrip().lower().startswith('vstplugin:')]
+    require(active,'Todos os filtros estao desligados.')
+    with tempfile.TemporaryDirectory() as d:
+        out=Path(d)/'verify.wav'
+        p=subprocess.run([str(apo/'Benchmark.exe'),'--nopause','--guid',guid,
+                          '-r',str(rate),'-l','2','-o',str(out),'-v'],
+                         cwd=apo,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=45,check=True)
+        log=p.stdout.decode(errors='replace').splitlines()
+        loaded=[line for line in log if ' loaded library ' in line.lower()]
+        for line in log:
+            if any(k in line.lower() for k in ('loaded library','peak','error','max output','cpu load')):
+                print(line)
+        for file in active:
+            require(any(ref[1] in line and file.lower() in line.lower() for line in loaded),
+                    f'Carregamento nao confirmado para {file}. Revise o log do Benchmark.')
+        require(out.is_file() and out.stat().st_size>44,'WAV de saida vazio.')
+    print('Benchmark offline confirmado. Valide a rota de reproducao no Windows.')
+
+
 def main():
     parser=argparse.ArgumentParser(description='Stack Overdrive / laboratorio DSP')
     cmd=parser.add_subparsers(dest='cmd',required=True)
-    for name in ('doctor','build','inspect','new','plan','install','rollback','capture','interview'):
+    for name in ('doctor','build','inspect','new','plan','install','rollback','capture','interview','verify'):
         p=cmd.add_parser(name)
         if name in ('doctor','install','rollback','capture','verify'):
             p.add_argument('--apo',type=Path,default=APO)
@@ -293,6 +324,9 @@ def main():
         if name in ('install','rollback'):
             p.add_argument('--device',required=True)
             p.add_argument('--apply',action='store_true',help='efetiva a mudanca')
+        if name=='verify':
+            p.add_argument('--device',required=True)
+            p.add_argument('--rate',type=int,choices=[44100,48000,88200,96000,176400,192000],default=44100)
         if name=='interview':
             p.add_argument('slug')
         if name=='capture':
@@ -317,6 +351,8 @@ def main():
     elif a.cmd=='interview':
         from tools.wizard import interview
         interview(a.slug)
+    elif a.cmd=='verify':
+        verify(a.apo,a.device,a.rate)
     elif a.cmd=='capture':
         capture(a.apo,a.device,a.slug)
     else:
