@@ -204,6 +204,8 @@ def library_checks():
     from unittest.mock import patch
     from tools.library import FOLDER, catalogue, lookup, options, templates
     from tools import wizard
+    from tools.guide import describe
+    from stack import package_files
 
     cards=catalogue()
     ids=set()
@@ -239,8 +241,26 @@ def library_checks():
          patch.object(wizard,'write_local') as store:
         wizard.interview('copy')
         store.assert_called_once_with(load_profile('neutral'),'copy')
+    with patch('builtins.input',side_effect=['foo','4','1','8']), \
+         patch.object(wizard,'write_local') as store:
+        wizard.interview('test')
+        stages=store.call_args.args[0]['chain']
+        assert [s['plugin'] for s in stages]==['Atlas','Ember']
+        assert stages[0]['params']['Mix']==0 and not stages[1]['enabled']
+    catalog=package_files()
     for slug in templates():
-        result=probe(load_profile(slug))
+        profile=load_profile(slug)
+        report=describe(slug,profile,catalog)
+        assert bool(report['reference'])==(slug in ids)
+        if slug in ('neutral','h3','he400se-studio','h3-ember'):
+            assert report['afterglow_panels']
+            assert all(s['shared_binary'] for s in report['stages'])
+            assert report['stages'][0]['contour_h3_percent']==(100 if slug.startswith('h3') else 0)
+        if slug in ('he400se','lab'):
+            assert not report['afterglow_panels']
+        if slug=='h3-ember':
+            assert report['stages'][1]['drive_db']==42
+        result=probe(profile)
         assert 0<result['peak']<1
     return len(ids)
 

@@ -366,8 +366,11 @@ def verify(apo,device,rate):
 def main():
     parser=argparse.ArgumentParser(description='RiffOverflow / laboratorio DSP')
     cmd=parser.add_subparsers(dest='cmd',required=True)
-    for name in ('scope','library','doctor','build','inspect','test','pack','new','plan','install','rollback','probe','capture','interview','verify'):
+    for name in ('scope','guide','library','doctor','build','inspect','test','pack','new','plan','install','rollback','probe','capture','interview','verify'):
         p=cmd.add_parser(name)
+        if name=='guide':
+            p.add_argument('profile',nargs='?',default='neutral',help='Perfil da biblioteca ou JSON local')
+            p.add_argument('--json',action='store_true')
         if name=='library':
             p.add_argument('key',nargs='?',help='Dispositivo ou perfil da biblioteca')
             p.add_argument('--json',action='store_true')
@@ -394,9 +397,12 @@ def main():
             p.add_argument('plugin',choices=PLUGINS)
     a=parser.parse_args()
     require(sys.platform=='win32' and struct.calcsize('P')==8,'Use Windows e Python x64')
-    if a.cmd=='library':
-        if not sys.stdout.isatty():
-            sys.stdout.reconfigure(encoding='utf8')
+    if a.cmd in ('library','guide') and not sys.stdout.isatty():
+        sys.stdout.reconfigure(encoding='utf8')
+    if a.cmd=='guide':
+        from tools.guide import show
+        show(a.profile,load_profile(a.profile),package_files(),a.json)
+    elif a.cmd=='library':
         show_library(a.key,a.json)
     elif a.cmd=='scope':
         from tools.scope import run

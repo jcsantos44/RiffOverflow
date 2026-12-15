@@ -1,5 +1,6 @@
 """A local interview without device writes, network access or audio."""
 from tools.library import lookup, options
+from tools.guide import panel_support
 from stack import load_profile, validate, write_local
 
 
@@ -12,6 +13,18 @@ def ask(title,options):
         if answer.isdigit() and 1<=int(answer)<=len(options):
             return int(answer)-1
         print('Escolha uma das opcoes acima.')
+
+
+def finish(profile,slug):
+    write_local(validate(profile),slug)
+    if panel_support(profile):
+        print('Atlas e Ember compartilham as mesmas DLLs entre saidas. Ajuste o perfil por conexao.')
+        print('Apos instalar, use python stack.py scope e abra Perfis, Atlas ou Ember.')
+    else:
+        print('Esta variante usa outra cadeia. Para os paineis completos, crie uma copia de neutral.')
+    print(f'Confira com python stack.py guide local/{slug}.json')
+    print(f'Compare com a base usando python stack.py probe local/{slug}.json')
+    print('Antes de instalar, localize a saida com python stack.py doctor.')
 
 
 def interview(slug):
@@ -34,8 +47,7 @@ def interview(slug):
             card=lookup(key)
             print(card['notes'])
             print(card['profiles'][key]['purpose'])
-            write_local(load_profile(key),slug)
-            print(f'Compare com python stack.py probe local/{slug}.json')
+            finish(load_profile(key),slug)
             return
     elif route==1:
         print('Nenhum perfil Bluetooth confirmado. Comece em neutral.')
@@ -43,15 +55,14 @@ def interview(slug):
         'Ponto de partida leve','Mais ataque','Reduzir aspereza de notas sustentadas',
         'Mais definicao do baixo','Voz central mais presente','Realcar pratos',
         'Cor harmonica no corpo da caixa','Distorcao no sinal inteiro'])
-    changes=[{},dict(Impact=.5,Snap=.38),dict(Guitar=.48),
+    changes=[{},dict(Impact=.5),dict(Guitar=.48),
              dict(BassDef=.25 if route==2 else .4),dict(Voice=.34),
-             dict(Cymbal=.28),dict(Even=.35),{}]
-    profile=load_profile('lab' if priority==7 else 'neutral')
+             dict(Cymbal=.28),dict(Even=.35),dict(Mix=0)]
+    profile=load_profile('neutral')
     profile['chain'][0]['params'].update(changes[priority])
     print('Variacao em relacao a base:',changes[priority])
     if priority==7:
-        print('Ember fica desligado ate voce ativa-lo no Editor.')
-    write_local(validate(profile),slug)
+        profile['chain'][1]['params']['Output']=.6
+        print('Atlas com Mix zero. Ember desligado, pronto para ativar pelo Afterglow com saida reduzida.')
     print('Perfil para',model or slug)
-    print(f'Compare com a base usando python stack.py probe local/{slug}.json')
-    print('Antes de instalar, localize a saida com python stack.py doctor.')
+    finish(profile,slug)
