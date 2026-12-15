@@ -162,12 +162,14 @@ def write_local(profile,slug):
 def main():
     parser=argparse.ArgumentParser(description='Stack Overdrive / laboratorio DSP')
     cmd=parser.add_subparsers(dest='cmd',required=True)
-    for name in ('doctor','build','inspect','new','plan'):
+    for name in ('doctor','build','inspect','new','plan','interview'):
         p=cmd.add_parser(name)
         if name in ('doctor','install','rollback','capture','verify'):
             p.add_argument('--apo',type=Path,default=APO)
         if name in ('new','plan','install','probe'):
             p.add_argument('profile',help='neutral, h3, he400se, lab ou arquivo JSON')
+        if name=='interview':
+            p.add_argument('slug')
         if name=='build':
             p.add_argument('plugin',nargs='?',choices=PLUGINS)
         if name=='new':
@@ -182,6 +184,9 @@ def main():
         build([a.plugin] if a.plugin else PLUGINS)
     elif a.cmd=='inspect':
         print(json.dumps(package_files()[a.plugin],indent=2))
+    elif a.cmd=='interview':
+        from tools.wizard import interview
+        interview(a.slug)
     else:
         profile=load_profile(a.profile)
         if a.cmd=='new':
