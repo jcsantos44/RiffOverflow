@@ -1,0 +1,16 @@
+/build/
+/dist/
+/local/
+.venv/
+__pycache__/
+*.pyc
+*.dll
+*.obj
+*.lib
+*.exp
+*.pdb
+*.wav
+*.bak
+*.reg
+.env
+.vs/
