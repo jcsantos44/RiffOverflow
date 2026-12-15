@@ -1,0 +1,127 @@
+# Stack Overdrive
+
+**Dez efeitos não lineares para testar, ajustar e usar no Equalizer APO.** O Stack Overdrive combina processadores estéreo em C++ com ferramentas de linha de comando para criar perfis por saída, comparar versões sem tocar áudio e desfazer uma instalação.
+
+Quer dar mais ataque ao bumbo sem engrossar o baixo o tempo todo? Comece pelo **Atlas**. Quer ouvir a diferença entre distorção par e ímpar? Abra o **Ember** e compare os modos *Triodo* e *Push-pull*.
+
+[Primeiro uso](#primeiro-uso) · [Perfis](#escolha-um-perfil) · [Instalação](#instale-em-uma-saída) · [Desenvolvimento](#desenvolvimento)
+
+## Primeiro uso
+
+Use Windows x64 e [Python de 64 bits](https://www.python.org/downloads/windows/). A versão de referência é a 3.12. Para aplicar os efeitos à reprodução, instale o [Equalizer APO](https://sourceforge.net/projects/equalizerapo/). Para desenvolver e testar offline, basta o ambiente de desenvolvimento.
+
+| O que você tem | Como começar |
+|---|---|
+| `StackOverdrive-win-x64.zip` | Extraia em uma pasta própria. As DLLs estão em `bin/`. Pule a compilação. |
+| Checkout Git ou `StackOverdrive-source.zip` | Instale [Visual Studio Build Tools](https://visualstudio.microsoft.com/downloads/) com desenvolvimento para desktop com C++, MSVC x64 e Windows SDK. Execute `python stack.py build`. |
+
+Abra o PowerShell na pasta que contém `stack.py`. Para descobrir as saídas disponíveis e criar seu primeiro perfil, execute os comandos abaixo.
+
+~~~powershell
+python stack.py doctor
+python stack.py interview meu-fone
+python stack.py plan local/meu-fone.json
+~~~
+
+O assistente pergunta sobre a conexão e o primeiro ajuste que você quer testar. O arquivo fica em `local/`, fora do Git. Nenhum desses comandos modifica o APO.
+
+Para usar um assistente de programação, abra o projeto e peça que leia [AGENTS.md](AGENTS.md) e o [roteiro para novos dispositivos](docs/Dispositivos.md). Um bom pedido inicial é este.
+
+> Identifique minha saída em modo de leitura. Pergunte pelo modelo, pela conexão e pelo trecho que quero melhorar. Crie uma variação local de neutral, compare com a base em memória e mostre o plano antes de instalar. Preserve meus filtros atuais.
+
+## Escolha um perfil
+
+| Perfil | Processamento inicial | Quando usar |
+|---|---|---|
+| [neutral](profiles/neutral.json) | Atlas com transientes leves, sem contorno H3 nem reforço de instrumentos | Primeiro teste com outro fone ou caixas |
+| [h3](profiles/h3.json) | Atlas com contorno, abertura, caixa e instrumentos | QCY H3 via P2 |
+| [he400se](profiles/he400se.json) | Planar com proteção de notas sustentadas | HE400se por DAC |
+| [lab](profiles/lab.json) | Ember desligado | Experimentar saturação sem um modelador de transientes |
+
+**Neutral já altera o som.** Para comparar com o sinal original, use *A/B* no painel do Atlas. Os perfis são pontos de partida de escuta. Um fone por P2, USB e Bluetooth pode exigir três ajustes diferentes.
+
+Para copiar uma base sem passar pela entrevista, use `python stack.py new neutral meu-fone-v2`. Os valores no JSON vão de 0 a 1. Consulte `python stack.py inspect Atlas` e a [tabela de escalas](docs/Engenharia.md) antes de editar.
+
+## Compare em memória
+
+O teste abaixo usa NumPy em um ambiente isolado. O áudio sintético é processado em memória, sem alto-falantes ou microfone.
+
+~~~powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe stack.py probe neutral
+.\.venv\Scripts\python.exe stack.py probe local/meu-fone.json
+~~~
+
+Compare o contraste entre o ataque e a cauda, o pico e o ganho por faixa nos relatórios em `local/`. Confira a variação de RMS para distinguir uma mudança de timbre de uma mudança de volume. Esses resultados descrevem o sinal de teste e não medem a resposta acústica do seu fone.
+
+## Instale em uma saída
+
+No Configurator, confirme se o Equalizer APO está associado à saída escolhida. O comando `doctor` lista os dispositivos ativos do Windows. Se fone e caixas compartilham o mesmo DAC, o perfil pode atingir ambos.
+
+**Revise a cadeia existente.** O novo bloco entra antes dos filtros atuais. Se já houver outro Auto Snap, evite duplicá-lo. Salve e feche o Configuration Editor para impedir que a aba antiga sobrescreva a configuração.
+
+Copie o GUID mostrado por `doctor`, incluindo as chaves. Primeiro, simule a instalação.
+
+~~~powershell
+$saida = Read-Host 'GUID da saída'
+python stack.py install local/meu-fone.json --device $saida
+~~~
+
+Confira o plano, pause a reprodução e use `--apply` para gravar. O instalador cria um backup local. Se a instalação estiver em uma pasta personalizada, informe `--apo` com o caminho que contém `Benchmark.exe` e `config/`.
+
+~~~powershell
+python stack.py install local/meu-fone.json --device $saida --apply
+python stack.py verify --device $saida --rate 48000
+~~~
+
+Troque `48000` pela taxa da saída. O verificador executa o Benchmark do APO e procura as DLLs ativas no log. Se todos os efeitos estiverem desligados, como no perfil `lab`, não haverá uma DLL ativa para verificar.
+
+Reabra o Editor, siga o *Include* de StackOverdrive e abra o painel do plugin. Comece em volume baixo. Use *Delta* para conferir o que mudou. O A/B interno mantém os outros plugins da cadeia ativos.
+
+## Guarde ou desfaça os ajustes
+
+Para salvar uma variação, volte a *Processado*, salve o Editor e escolha um nome novo.
+
+~~~powershell
+python stack.py capture meu-fone-v3 --device $saida
+~~~
+
+Para retirar o bloco dessa saída, feche o Editor. O primeiro comando simula e o segundo efetiva a remoção.
+
+~~~powershell
+python stack.py rollback --device $saida
+python stack.py rollback --device $saida --apply
+~~~
+
+O rollback preserva as demais configurações e mantém as pastas de versões antigas. Para restaurar um perfil específico, reinstale seu JSON. Em caso de conflito, consulte o [guia de recuperação](docs/Operacao.md).
+
+## Desenvolvimento
+
+| Família | Plugins |
+|---|---|
+| Transientes e dinâmica espectral | Atlas, Planar, AutoSnap, Snap, Impact, Transient |
+| Saturação e distorção harmônica | Ember, Tube, TubeColor, HiFiTube |
+
+Use uma cópia dos fontes separada da pasta do pacote com `bin/`. Com o ambiente Python acima, execute na raiz do repositório.
+
+~~~powershell
+python stack.py build
+.\.venv\Scripts\python.exe stack.py test
+python stack.py pack
+~~~
+
+A suíte testa o processamento, os painéis e a instalação em uma configuração temporária. O pacote em `dist/` inclui código-fonte, scripts de compilação, DLLs, perfis, documentação e licença. Os binários locais não têm assinatura digital. Distribua a partir de uma compilação completa e verificada.
+
+- [Engenharia e contrato dos parâmetros](docs/Engenharia.md)
+- [Experimentos de distorção com o Ember](docs/Ember.md)
+- [Ficha de comparação de escuta](docs/Sessao.md)
+- [Fluxo de testes no Windows](.github/workflows/windows.yml)
+
+## Licença
+
+Stack Overdrive é distribuído sob a [GNU General Public License, versão 2](LICENSE), exclusivamente (`GPL-2.0-only`). O projeto é fornecido sem garantia.
+
+## AI Disclaimer
+
+Ferramentas de inteligência artificial foram usadas no desenvolvimento do código, dos testes e da documentação. Os testes automatizados não cobrem todas as combinações de hardware, drivers e níveis de reprodução. Revise as alterações antes de aplicá-las e valide o resultado no seu equipamento.
