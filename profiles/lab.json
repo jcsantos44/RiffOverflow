@@ -1,0 +1,12 @@
+{
+  "name": "Laboratorio de harmonicos",
+  "chain": [
+    {
+      "plugin": "Ember",
+      "enabled": false,
+      "params": {
+        "Output": 0.6
+      }
+    }
+  ]
+}
