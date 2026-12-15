@@ -1,0 +1,19 @@
+{
+  "name": "Caixas / MiniFuse 1 / Auto Snap",
+  "chain": [
+    {
+      "plugin": "AutoSnap",
+      "enabled": true,
+      "params": {
+        "Mix": 1.0,
+        "Window": 1.0,
+        "Snap": 1.0,
+        "Floor": 0.42,
+        "Damp": 0.389,
+        "Sense": 0.68,
+        "Memory": 0.66,
+        "Output": 1.0
+      }
+    }
+  ]
+}
