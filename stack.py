@@ -336,7 +336,7 @@ def verify(apo,device,rate):
 def main():
     parser=argparse.ArgumentParser(description='Stack Overdrive / laboratorio DSP')
     cmd=parser.add_subparsers(dest='cmd',required=True)
-    for name in ('library','doctor','build','inspect','test','pack','new','plan','install','rollback','probe','capture','interview','verify'):
+    for name in ('scope','library','doctor','build','inspect','test','pack','new','plan','install','rollback','probe','capture','interview','verify'):
         p=cmd.add_parser(name)
         if name=='library':
             p.add_argument('key',nargs='?',help='Dispositivo ou perfil da biblioteca')
@@ -368,6 +368,9 @@ def main():
         if not sys.stdout.isatty():
             sys.stdout.reconfigure(encoding='utf8')
         show_library(a.key,a.json)
+    elif a.cmd=='scope':
+        from tools.scope import run
+        run()
     elif a.cmd=='doctor':
         doctor(a.apo)
     elif a.cmd=='build':

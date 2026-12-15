@@ -212,7 +212,26 @@ def library_checks():
     return len(ids)
 
 
+def meter_checks():
+    from tools.meters import LAYOUT, BANDS, decode
+    from tools.scope import band_label, stripe, color
+    assert LAYOUT.size == 724
+    def sample(seq=2, stamp=100, mode=0, gain=3.0):
+        return LAYOUT.pack(seq,stamp,48000,mode,*([.25]*BANDS),*([gain]*BANDS),.75)
+    f=decode(sample(),110)
+    assert f.reduction==.75 and f.levels[-1]==.25 and f.gain[0]==3
+    assert not decode(sample(seq=3),110)
+    assert not decode(sample(),750)
+    assert not decode(sample(mode=6),110)
+    assert not decode(sample(gain=float('nan')),110)
+    assert decode(sample(stamp=0xfffffffe),10)
+    assert stripe(f)==color(3)*BANDS and color(-3)!=color(3)
+    assert color(8)==color(6) and color(-7)==color(-6)
+    assert band_label(0).startswith('<') and '20 kHz' in band_label(87)
+
+
 def suite():
+    meter_checks()
     import io
     ids=set()
     for name in PLUGINS:
