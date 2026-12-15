@@ -65,7 +65,10 @@ MODES = {'Studio':['B · Processado','A · Original','Delta','Transientes','Tona
 class Mixer:
     def __init__(self,scope):
         from stack import LOCAL
+        from tools.panels import Dock
         self.scope = scope
+        self.dock = Dock(self)
+        self.requested = None
         self.root = scope.folder.parent
         self.backups = LOCAL/'afterglow'
         self.frame = tk.Frame(scope.root,bg=BG)
@@ -78,9 +81,12 @@ class Mixer:
         return self.chain and self.chain.render()!=self.chain.original
 
     def discard(self):
+        self.dock.collect()
+        self.dock.deadline = None
         return not self.dirty() or messagebox.askyesno('Rascunho','Descartar os ajustes ainda não aplicados?',parent=self.frame)
 
-    def show(self):
+    def show(self,stage=None):
+        self.requested = stage
         if self.visible:
             return
         self.visible = True
@@ -90,6 +96,7 @@ class Mixer:
 
     def hide(self):
         if self.discard():
+            self.dock.leave()
             self.chain = None
             self.frame.place_forget()
             self.visible = False
@@ -113,6 +120,9 @@ class Mixer:
         self.paint()
         if notice:
             self.note.set(notice)
+        if self.chain and self.requested:
+            stage,self.requested = self.requested,None
+            self.dock.open(stage)
 
     def button(self,x,y,w,title,command,active=False,color=UP):
         b = tk.Button(self.frame,text=title,command=command,font=('Segoe UI',-13,'bold'),
@@ -164,7 +174,9 @@ class Mixer:
             self.text(25,115,'',DIM,15,textvariable=self.note)
             self.button(25,160,150,'Recarregar',self.load)
             return
-        self.text(23,57,'Perfil fixo durante a edição. A saída de áudio não muda.',DIM)
+        self.button(22,50,183,'Atlas completo',lambda:self.dock.open('Studio'),True)
+        self.button(214,50,183,'Ember completo',lambda:self.dock.open('Ember'),True,DOWN)
+        self.text(412,57,'Edição fixa neste perfil',DIM)
         self.button(641,50,150,'Salvar preset',self.save_preset)
         self.button(803,50,149,'Abrir preset  ▾',self.presets)
         for i,page in enumerate(PAGES):
@@ -188,7 +200,9 @@ class Mixer:
             t = self.text(x+372,y,'',col,13)
             def fmt(v,low=lo,high=hi,u=unit):
                 return f'{low+v*(high-low):.2f}'.rstrip('0').rstrip('.')+' '+u
-            t.configure(text=fmt(c.get(stage,key)))
+            t.configure(text=fmt(c.get(stage,key)),cursor='hand2',font=('Segoe UI',-13,'bold'))
+            t.bind('<Button-1>',lambda event,s=stage,k=key,n=name,a=lo,b=hi,u=unit:
+                   self.number(s,k,n,a,b,u))
             def move(value,k=key,label=t,format_value=fmt):
                 c.set(stage,k,float(value))
                 label.configure(text=format_value(float(value)))
@@ -206,7 +220,7 @@ class Mixer:
         atlas = MODES['Studio'][round(c.get('Studio','Listen')*5)]
         ember = MODES['Ember'][round(c.get('Ember','Listen')*4)] if c.use_ember else 'Desligado'
         self.text(23,486,f'Atlas   {atlas}       →       Ember   {ember}',INK,14)
-        self.text(23,511,'A/B atua por efeito. Para ouvir a cadeia limpa com os prés mantidos, escolha Original nos dois.',DIM)
+        self.text(23,511,'Clique no valor para digitar. A/B atua por efeito. Original nos dois mantém os ganhos de comparação.',DIM)
         self.text(23,544,'',DOWN,13,textvariable=self.note)
         self.button(22,568,131,'Recarregar',lambda:self.load(c.route.source))
         undo = self.button(163,568,170,'Desfazer aplicação',lambda:self.commit(True))
@@ -216,6 +230,21 @@ class Mixer:
         self.button(625,568,135,'Processado',lambda:self.both(False))
         self.apply = self.button(770,568,182,'Aplicar e salvar',self.commit,True)
         self.refresh()
+
+    def number(self,stage,key,title,lo,hi,unit):
+        current = lo+self.chain.get(stage,key)*(hi-lo)
+        value = simpledialog.askstring(title,f'Valor entre {lo} e {hi} {unit}',
+                                       initialvalue=f'{current:.5f}'.rstrip('0').rstrip('.'),parent=self.frame)
+        if value is None:
+            return
+        try:
+            v = float(value.strip().replace(',','.'))
+            if not lo<=v<=hi or (key in ('Quality','Studio') and not v.is_integer()):
+                raise ValueError
+        except ValueError:
+            self.note.set(f'Valor inválido para {title}. Use a escala de {lo} a {hi} {unit}.')
+            return
+        self.change(stage,key,(v-lo)/(hi-lo))
 
     def preset_folder(self):
         return self.backups/'presets'/self.chain.route.guid
@@ -255,7 +284,7 @@ class Mixer:
         finally:
             menu.grab_release()
 
-    def recall(self,path):
+    def recall(self,path,paint=True):
         if not self.discard():
             return
         c = self.chain
@@ -270,7 +299,11 @@ class Mixer:
             for s,k in expected:
                 c.set(s,k,params[s][k])
             c.use_ember = saved['enabled']
-            self.both(False)
+            for stage in MODES:
+                c.set(stage,'Listen',0)
+            if paint:
+                self.paint()
+            return True
         except (OSError,ValueError,AttributeError,TypeError,KeyError) as exc:
             messagebox.showerror('Abrir preset',str(exc),parent=self.frame)
 

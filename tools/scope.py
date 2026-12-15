@@ -44,7 +44,7 @@ def follow(active, current, pinned=None):
 
 
 class Scope:
-    def __init__(self, root):
+    def __init__(self, root, apo=None):
         import tkinter as tk
         self.tk, self.root = tk, root
         root.title('RiffOverflow   /   Afterglow')
@@ -53,7 +53,7 @@ class Scope:
         c.pack()
         self.history = deque(maxlen=ROWS)
         from stack import APO
-        self.folder = APO/'config/StackOverdrive'
+        self.folder = (apo or APO)/'config/StackOverdrive'
         self.readers = {}
         self.refresh_at = 0
         self.source = None
@@ -65,9 +65,12 @@ class Scope:
         self.last = 0
         self.label(28, 29, 'AFTERGLOW', INK, 17, True)
         self.controls = None
-        edit = tk.Button(c,text='Ajustar perfis',command=self.edit,bg=UP,fg=BG,bd=0,
-                         cursor='hand2',font=('Segoe UI',-14,'bold'),takefocus=False)
-        c.create_window(206,13,anchor='nw',window=edit,width=175,height=34)
+        for x,width,label,stage,color in [(195,119,'Perfis',None,GRID),(321,107,'Atlas','Studio',UP),
+                                           (435,107,'Ember','Ember',DOWN)]:
+            edit = tk.Button(c,text=label,command=lambda target=stage:self.edit(target),
+                             bg=color,fg=INK if stage is None else BG,bd=0,cursor='hand2',
+                             font=('Segoe UI',-14,'bold'),takefocus=False)
+            c.create_window(x,13,anchor='nw',window=edit,width=width,height=34)
         for x, width, name, command in [(560,180,'Automático  ▾',self.switch),
                                         (756,188,'Congelar   [Espaço]',self.toggle)]:
             b = tk.Button(c, text=name, command=command, bg=GRID, fg=INK, bd=0,
@@ -78,7 +81,7 @@ class Scope:
                 self.selector = b
             else:
                 self.pause = b
-        self.live = self.label(538,30,'',DIM,9,True,anchor='e')
+        self.live = self.label(944,574,'',DIM,9,True,anchor='e')
         self.status = self.label(29,72,'Buscando sinal…',DIM,10)
         c.create_rectangle(LEFT,100,RIGHT,260,fill=PANEL,outline='')
         for j in (-1,0,1):
@@ -112,15 +115,17 @@ class Scope:
         return self.canvas.create_text(x,y,text=text,fill=fill,anchor=anchor,
                                        font=('Segoe UI',-round(size*1.35),'bold' if bold else 'normal'))
 
-    def edit(self):
+    def edit(self,stage=None):
         from tools.mixer import Mixer
         if self.controls is None:
             self.controls = Mixer(self)
-        self.controls.show()
+        self.controls.show(stage)
 
     def close(self):
         if self.controls and not self.controls.discard():
             return
+        if self.controls:
+            self.controls.dock.close()
         for reader in self.readers.values():
             reader.close()
         self.root.destroy()
@@ -243,7 +248,7 @@ class Scope:
             c.coords(level,x,260-150*amp,x+8,260)
             c.coords(gain,x,180,x+8,180-max(-9,min(9,g))*7.55)
             c.itemconfigure(gain,fill=UP if g>0 else DOWN)
-        status = f'{self.source or "Automático"}    /    Sem sinal. Para editar mesmo em silêncio, clique em Ajustar perfis.'
+        status = f'{self.source or "Automático"}    /    Sem sinal. Para editar mesmo em silêncio, clique em Perfis.'
         hint = 'Passe o mouse sobre uma banda. Congele para explorar o histórico com o cursor.'
         if f:
             state = 'PAUSA' if self.frozen else 'AO VIVO'
