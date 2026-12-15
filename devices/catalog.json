@@ -41,6 +41,11 @@
         "route": "HE400se · MiniFuse 1 · Character",
         "path": "wired",
         "purpose": "HiFiTube v3 com Drive de 14 dB e controles de tonalidade desligados."
+      },
+      "he400se-studio": {
+        "route": "HE400se · FiiO KA11 · Studio",
+        "path": "wired",
+        "purpose": "Atlas sem contorno H3 e Ember desligado com mistura de 27%. Ponto de partida testado em sinais digitais."
       }
     },
     "measurements": []

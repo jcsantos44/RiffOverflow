@@ -1,0 +1,63 @@
+{
+  "name": "HE400se / KA11 / Studio",
+  "chain": [
+    {
+      "plugin": "Atlas",
+      "enabled": true,
+      "params": {
+        "Impact": 1.0,
+        "Snap": 1.0,
+        "Tight": 0.42,
+        "Protect": 0.91,
+        "Split": 0.82,
+        "Sharp": 0.68,
+        "Texture": 0.42,
+        "High": 0.25,
+        "Sense": 1.0,
+        "Bass": 0.38,
+        "Ring": 0.13,
+        "Floor": 0.42,
+        "Quality": 1.0,
+        "Mix": 0.8,
+        "Output": 0.7,
+        "Listen": 0.0,
+        "Contour": 0,
+        "PreA": 0.75,
+        "PreB": 0.615,
+        "Open": 0,
+        "SubHit": 0.34,
+        "Cymbal": 0.15,
+        "Even": 0.36,
+        "Round": 0.48,
+        "Guitar": 0.46,
+        "BassDef": 0.38,
+        "Rumble": 0.28,
+        "Voice": 0.24,
+        "Studio": 1
+      }
+    },
+    {
+      "plugin": "Ember",
+      "enabled": false,
+      "params": {
+        "Drive": 0.44,
+        "Even": 0.5,
+        "Odd": 0.06,
+        "Phase": 1,
+        "H2": 0.78,
+        "H3": 0.42,
+        "H4": 0.095,
+        "H5": 0,
+        "H6": 0.02,
+        "H7": 0,
+        "Sag": 0.08,
+        "LowCut": 0.14,
+        "Tone": 0.43,
+        "Mix": 0.27,
+        "Output": 0.8,
+        "Listen": 0,
+        "Lift": 0.15
+      }
+    }
+  ]
+}
