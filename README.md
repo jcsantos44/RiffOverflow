@@ -4,7 +4,7 @@
 
 Quer dar mais ataque ao bumbo sem engrossar o baixo o tempo todo? Comece pelo **Atlas**. Quer ouvir a diferença entre distorção par e ímpar? Abra o **Ember** e compare os modos *Triodo* e *Push-pull*.
 
-[Galeria](#galeria) · [Primeiro uso](#primeiro-uso) · [Perfis](#escolha-um-perfil) · [Instalação](#instale-em-uma-saída) · [Desenvolvimento](#desenvolvimento)
+[Galeria](#galeria) · [Afterglow](#afterglow) · [Primeiro uso](#primeiro-uso) · [Perfis](#escolha-um-perfil) · [Instalação](#instale-em-uma-saída) · [Desenvolvimento](#desenvolvimento)
 
 ## Galeria
 
@@ -108,6 +108,20 @@ python stack.py new he400se-character meu-he400se
 **Neutral já altera o som.** Para comparar com o sinal original, use *A/B* no painel do Atlas. Os perfis são pontos de partida de escuta. Um fone por P2, USB e Bluetooth pode exigir três ajustes diferentes.
 
 Para copiar uma base sem passar pela entrevista, use `python stack.py new neutral meu-fone-v2`. Os valores no JSON vão de 0 a 1. Consulte `python stack.py inspect Atlas` e a [tabela de escalas](docs/Engenharia.md) antes de editar.
+
+## Afterglow
+
+Para ver onde o Auto Snap reforça um ataque ou encurta a cauda, coloque uma música na saída com o filtro ativo e abra o monitor em outra janela. Use Python com Tkinter, disponível no instalador do Python para Windows.
+
+~~~powershell
+python stack.py scope
+~~~
+
+1. Observe as 88 bandas. O azul representa o nível de entrada relativo de cada banda. Verde indica reforço e laranja indica corte. As barras de ganho chegam a ±9 dB.
+2. Quando ouvir algo interessante, pressione **Espaço** ou clique no gráfico. A música continua. Mova o cursor pelo histórico para recuperar aquele quadro e ler o intervalo de frequências, o ganho e o tempo relativo. As cores atingem a intensidade máxima em ±6 dB. O valor numérico continua disponível além dessa escala.
+3. Pressione **Espaço** para começar um novo histórico. Se houver mais de um filtro, clique em **Fonte automática** para alternar entre Atlas, Planar e as versões anteriores H3 Studio e HE 8.1.
+
+O monitor mantém até 100 quadros em memória e lê apenas a telemetria que o plugin já publica. Ele dispensa o Editor aberto e não grava áudio. O mapa mostra ganho por banda, inclusive em modos de monitoração. O medidor do limitador é separado. As leituras são amostras do processamento, sem identificação de instrumentos ou medição acústica. Instâncias do mesmo modelo compartilham a fonte.
 
 ## Compare em memória
 
