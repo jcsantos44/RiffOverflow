@@ -78,6 +78,12 @@ Cada instância tem seu próprio estado DSP. O canal só afeta a telemetria. O E
 
 ## Painéis nativos no Afterglow
 
-Em tools/panels.py, cada painel recebe uma instância local do plugin do pacote, validada pelo hash em parameters.json. O host usa o tamanho declarado no opcode 13, abre a janela filha com 14 e fecha com 15 antes de liberar a instância. O áudio continua no APO. O painel do Atlas usa o Bus do perfil para ler o medidor correspondente. A interface lê alterações de parâmetros a cada 75 ms e preserva Bus, inclusive após escolher um preset de fábrica.
+A interface Qt de `tools/suite.py` usa o catálogo de parâmetros em `tools/parameters.py` e os componentes de `tools/widgets.py`. O diálogo nativo cria uma instância local da DLL do pacote, recolhe os valores ao aceitar e mantém Bus sob controle da instalação. A cadeia em `tools/rack.py` confere a rota, rejeita comandos desconhecidos e grava um backup antes da substituição atômica.
+
+O analisador em `tools/analyzer.py` processa cópias do rascunho numa fila de trabalho. Resultados obsoletos são descartados. O host compensa o atraso informado por cada DLL. O gráfico harmônico usa os últimos 200 ms de um tom de 400 ms com janela de Hann. O monitor em `tools/meters.py` lê a telemetria do APO separadamente.
+
+Ao cadastrar um filtro, adicione o título e a família em `tools/rack.py`, as escalas, dicas e opções em `tools/parameters.py` e valide o mapeamento com `tests/studio_ui.py`. O teste abre as dez interfaces, processa os sinais e exercita edição, presets, conflitos e restauração em saídas temporárias.
+
+No monitor clássico em tools/panels.py, cada painel recebe uma instância local do plugin do pacote, validada pelo hash em parameters.json. O host usa o tamanho declarado no opcode 13, abre a janela filha com 14 e fecha com 15 antes de liberar a instância. O áudio continua no APO. O painel do Atlas usa o Bus do perfil para ler o medidor correspondente. A interface lê alterações de parâmetros a cada 75 ms e preserva Bus, inclusive após escolher um preset de fábrica.
 
 O teste tests/panels.py abre as duas interfaces em uma janela oculta. Ele exercita aplicação automática, troca de efeito, troca de saída, edição numérica e recuperação de presets em uma instalação temporária. Feche a instância do Afterglow antes de recompilar as DLLs que ela carregou.

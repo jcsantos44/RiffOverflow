@@ -22,7 +22,7 @@ O comando plan valida a estrutura do JSON, plugins, nomes de parâmetros, parâm
 | Editor sobrescreveu a troca | Salve os ajustes manuais, feche o Editor e confira o recibo antes de repetir |
 | Benchmark não confirma a DLL | Confira o GUID, taxa, raiz --apo, filtros desligados e mensagens de erro. O verificador procura a mensagem Loaded library no log verboso |
 | Gráfico sem dados | A telemetria exige sessão local de console identificável e atividade no APO. A falta do gráfico não prova falha do DSP |
-| Duas instâncias do mesmo motor | Use o menu Automático do Afterglow. Cada instalação atual do Atlas usa um canal próprio. Instâncias antigas podem compartilhar o mesmo medidor |
+| Duas instâncias do mesmo motor | Use Acompanhar reprodução ou fixe a saída na lateral. Cada instalação atual do Atlas usa um canal próprio. Instâncias antigas podem compartilhar o mesmo medidor |
 | Estalos, atraso ou CPU alta | Reduza Quality, evite empilhar processadores FFT e teste uma DLL por vez. Verifique a taxa de amostragem |
 | Som áspero ou muito alto | Pause, reduza o volume, cheque distorção em cascata e volte ao original. Não tente vencer desconforto elevando a saída |
 | Falta de permissão | Verifique se está na pasta correta, se o Editor fechou e se sua conta pode gravar em config. Não relaxe permissões da instalação |

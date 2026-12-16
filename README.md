@@ -1,10 +1,14 @@
 # RiffOverflow
 
-**Dez efeitos não lineares para testar, ajustar e usar no Equalizer APO.** O RiffOverflow combina processadores estéreo em C++ com ferramentas de linha de comando para criar perfis por saída, comparar versões sem tocar áudio e desfazer uma instalação.
+**Dez efeitos não lineares para testar, ajustar e usar no Equalizer APO.** O RiffOverflow combina processadores estéreo em C++ com o painel Afterglow e ferramentas de linha de comando para criar perfis por saída, comparar versões sem tocar áudio e desfazer uma instalação.
 
 Quer dar mais ataque ao bumbo sem engrossar o baixo o tempo todo? Comece pelo **Atlas**. Quer ouvir a diferença entre distorção par e ímpar? Abra o **Ember** e compare os modos *Triodo* e *Push-pull*.
 
 [Galeria](#galeria) · [Afterglow](#afterglow) · [Primeiro uso](#primeiro-uso) · [Perfis](#escolha-um-perfil) · [Instalação](#instale-em-uma-saída) · [Desenvolvimento](#desenvolvimento)
+
+![Afterglow com a cadeia dos dez filtros, os controles do Ember e o gráfico de harmônicos](docs/images/Afterglow.png)
+
+*Laboratório do Afterglow com o Ember em solo. O gráfico mostra a saída da DLL para um tom de 1 kHz a −18 dBFS.*
 
 ## Galeria
 
@@ -113,47 +117,37 @@ Para copiar uma base sem passar pela entrevista, use `python stack.py new neutra
 
 ## Afterglow
 
-Para ver onde o Auto Snap reforça um ataque ou encurta a cauda, coloque uma música na saída com o filtro ativo e abra o monitor em outra janela. Use Python com Tkinter, disponível no instalador do Python para Windows.
+Monte a cadeia de cada saída, ajuste os dez efeitos e veja o resultado do rascunho antes de gravar. Com as DLLs [compiladas ou extraídas](#primeiro-uso), prepare o ambiente uma vez e abra o painel.
 
 ~~~powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 python stack.py scope
 ~~~
 
-1. Observe as 88 bandas. O azul representa o nível de entrada relativo de cada banda. Verde indica reforço e laranja indica corte. As barras de ganho chegam a ±9 dB.
-2. Quando ouvir algo interessante, pressione **Espaço** ou clique no gráfico. A música continua. Mova o cursor pelo histórico para recuperar aquele quadro e ler o intervalo de frequências, o ganho e o tempo relativo. As cores atingem a intensidade máxima em ±6 dB. O valor numérico continua disponível além dessa escala.
-3. Pressione **Espaço** para começar um novo histórico. Deixe **Automático** selecionado para acompanhar a saída que está tocando. Se duas saídas tocarem juntas, o monitor mantém a atual. Clique em **Automático** para fixar uma das fontes disponíveis.
+Para explorar sem consultar as saídas instaladas, use `python stack.py scope --demo`. O **Laboratório** também aparece no menu de saída. O monitor anterior em Tk continua disponível com `python stack.py scope --classic`.
 
-O monitor mantém até 100 quadros em memória e lê apenas a telemetria que o plugin já publica. Ele dispensa o Editor aberto e não grava áudio. O mapa mostra ganho por banda, inclusive em modos de monitoração. O medidor do limitador é separado. As leituras são amostras do processamento, sem identificação de instrumentos ou medição acústica. O monitor acompanha o Auto Snap, antes do Ember.
+### Da cadeia ao som
 
-### Dois fones, duas saídas
+1. **Escolha a saída** na lateral. **Acompanhar reprodução** segue a telemetria dos perfis compatíveis enquanto o rascunho estiver salvo. Escolher manualmente fixa a saída. Dois fones no mesmo conector analógico exigem seleção manual do perfil.
+2. **Monte a cadeia** com **+ Filtro**, as setas e **Remover**. Cada efeito pode aparecer uma vez. Clique em **Ativo** para desligá-lo sem perder seus ajustes. A ordem de cima para baixo é a ordem de processamento.
+3. **Ajuste o filtro** arrastando o botão na vertical ou digitando o valor. Segure Shift para ajustes finos. Clique duas vezes para restaurar um valor. Passe o cursor para ler a explicação. **Painel VST** abre os controles nativos e **Usar ajustes** traz os valores para o rascunho.
+4. **Compare** usando os gráficos abaixo. **Original** e **Processado** alteram os modos de escuta dos estágios com monitor ou bypass interno. Os demais continuam processando. Para isolar um efeito na análise, escolha **Solo · ligado**.
+5. **Salve** a cadeia em **Salvar preset**. **Presets e perfis** recupera os presets da saída, os do laboratório e as bases da biblioteca. Os presets voltam em modo processado e deixam o canal de telemetria a cargo da instalação.
+6. **Aplique** em volume baixo, com o Configuration Editor fechado. **Aplicar no APO** grava a saída selecionada. **Recarregar** descarta o rascunho e **Desfazer** restaura a versão anterior. **Aplicar ao soltar** grava as mudanças de parâmetros após uma breve pausa. A recarga do APO pode interromper a reprodução por um instante.
 
-Instale um perfil por saída usando o GUID correspondente. Dê nomes distintos aos perfis para reconhecer cada um no monitor. O APO aplica a cadeia da saída escolhida pelo Windows ou pelo aplicativo. O Afterglow limpa o histórico ao mudar de fonte. Conectar dois fones ao mesmo conector analógico exige seleção manual do perfil.
+### O que cada gráfico mostra
 
-Atlas e Ember usam uma DLL por plugin e por versão, compartilhada entre saídas. Cada perfil guarda os parâmetros em seu próprio arquivo. O instalador separa os medidores do Atlas por canal e os do Planar por pasta. O Afterglow também reconhece H3 Studio e HE 8.1.
-
-### Ajustar perfis pelo Afterglow
-
-Use os três botões no topo do monitor. Se não houver áudio, selecione o perfil que deseja editar. O nome no topo indica onde o Afterglow vai gravar. A edição permanece nesse perfil mesmo que a reprodução mude de saída.
-
-| Botão | O que abre |
+| Visualização | Fonte e leitura |
 |---|---|
-| **Perfis** | Ajustes rápidos dos dois efeitos. Clique no valor de um controle para digitar o número em dB, Hz, ms ou porcentagem. |
-| **Atlas** | Painel nativo com o gráfico do APO, presets de fábrica, controles de instrumentos, atalhos de brilho e extremos, comparação com o processamento anterior e modos de escuta. |
-| **Ember** | Painel nativo com o teste interno de 1 kHz, a forma de onda, H2 a H12 no gráfico, presets de fábrica e modos de escuta dos harmônicos. |
+| **Ao vivo** | Atlas e Planar com telemetria disponível. As 88 bandas mostram nível em azul, reforço em verde e corte em laranja. Use **Congelar** e mova o cursor pelo histórico. A música continua com a configuração já aplicada. |
+| **Onda** | Pulsos sintéticos em 400 ms. Compare o ataque e a cauda na entrada azul e na saída verde com o atraso compensado. |
+| **Espectro** | Pico espectral por faixa dos mesmos pulsos, de 20 Hz a 20 kHz. Passe o cursor para ler frequência e nível. |
+| **Harmônicos** | Tom de 1 kHz. A forma de onda compara entrada e saída. As barras de H2 a H12 mostram níveis relativos à fundamental, com pares em verde e ímpares em laranja. |
 
-Nos painéis completos, clique no nome da saída para escolher outro perfil. **Meus presets** salva e recupera ajustes da cadeia inteira. Ao alternar entre Atlas e Ember, os parâmetros pendentes acompanham o rascunho. O gráfico do Atlas segue o áudio que já passa pelo APO. A simulação do Ember responde ao rascunho.
+Os três testes rodam nas DLLs locais a 48 kHz, em memória, sem tocar ou gravar áudio. **Solo · ligado** testa o filtro selecionado mesmo quando desligado na cadeia. **Cadeia** respeita a ordem e os estados do rascunho. Pico, variação de RMS e atraso descrevem esse teste. A resposta acústica do fone fica fora dessa análise.
 
-Por padrão, use **Aplicar e salvar** para ouvir. Para testar um ajuste de cada vez, marque **Aplicar ao soltar** antes de mexer nos controles. Após soltar o slider ou escolher uma opção, o Afterglow aguarda cerca de meio segundo e grava o perfil. A recarga do APO pode interromper a música brevemente. Essa opção é desligada ao trocar de perfil ou recuperar um preset pessoal.
-
-Nos ajustes rápidos, use os controles abaixo.
-
-- **Ataque**, **Instrumentos** e **Mix e saída** controlam o Atlas. O contorno H3 em 0% desliga a ponderação específica do H3.
-- **Ember** e **Harmônicos** controlam a saturação. O botão do Ember liga ou desliga esse estágio.
-- **Original nos dois** mantém os ganhos de comparação e seleciona a escuta limpa em ambos os plugins. **Processado** restaura os modos de processamento. Os modos individuais atuam apenas no efeito aberto.
-- **Aplicar e salvar** grava o perfil selecionado no APO. A recarga pode causar uma breve pausa. Use **Desfazer aplicação** para alternar com a versão anterior ou **Recarregar** para descartar o rascunho.
-- **Salvar preset** guarda uma cópia local por saída, inclusive de um rascunho. **Abrir preset** recupera os parâmetros em modo processado. Confira o volume e clique em **Aplicar e salvar** para ouvir.
-
-O painel edita cadeias de Atlas seguido de Ember, inclusive com o Ember desligado. Deixe o Configuration Editor fechado enquanto aplica ajustes. O Afterglow verifica mudanças externas e conflitos diretos de saída. Includes aninhados e condições complexas exigem revisão manual.
+O painel grava apenas cadeias gerenciadas pelo RiffOverflow. Alterações externas e conflitos diretos de saída bloqueiam a gravação. Includes aninhados e condições complexas exigem revisão manual.
 
 ## Compare em memória
 
@@ -190,11 +184,11 @@ python stack.py verify --device $saida --rate 48000
 
 Troque `48000` pela taxa da saída. O verificador executa o Benchmark do APO e procura as DLLs ativas no log. Se todos os efeitos estiverem desligados, como no perfil `lab`, não haverá uma DLL ativa para verificar.
 
-Por compatibilidade, o RiffOverflow preserva o nome interno `StackOverdrive` nas pastas e nos blocos do APO. Para Atlas seguido de Ember, abra o Afterglow com `python stack.py scope`. Para outras cadeias, siga o *Include* no Editor. Comece em volume baixo. Use *Delta* para conferir o que mudou. O A/B interno mantém os outros plugins da cadeia ativos.
+Por compatibilidade, o RiffOverflow preserva o nome interno `StackOverdrive` nas pastas e nos blocos do APO. Abra a cadeia no Afterglow com `python stack.py scope`. Comece em volume baixo. Use *Delta* para conferir o que mudou. O A/B interno mantém os outros plugins da cadeia ativos.
 
 ## Guarde ou desfaça os ajustes
 
-Para guardar uma variação portátil, volte a *Processado* nos dois efeitos, aplique no Afterglow e escolha um nome novo para a captura.
+Para guardar uma variação portátil, volte a *Processado* nos efeitos com monitor, aplique no Afterglow e escolha um nome novo para a captura.
 
 ~~~powershell
 python stack.py capture meu-fone-v3 --device $saida

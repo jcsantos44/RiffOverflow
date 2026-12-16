@@ -82,7 +82,7 @@ python stack.py verify --device $saida --rate $taxa
 python stack.py scope
 ~~~
 
-No Afterglow, confira o nome da saída que está editando. O monitor em Automático segue a música. A edição fica fixa nesse perfil. **Perfis** oferece entrada numérica. **Atlas** e **Ember** abrem os controles nativos. O gráfico do Atlas lê a cadeia aplicada. O gráfico do Ember simula o rascunho. Use **Aplicar e salvar** para ouvir ou **Aplicar ao soltar** para salvar cada mudança após uma breve pausa. Use **Desfazer aplicação** para restaurar a versão anterior da cadeia.
+No [Afterglow](../README.md#afterglow), escolha a saída manualmente para fixá-la. Selecione o filtro na cadeia e confira os controles, o Painel VST e os gráficos. O modo Ao vivo acompanha os ajustes aplicados de Atlas ou Planar. Os testes de Onda, Espectro e Harmônicos usam o rascunho. Use Aplicar no APO para ouvir e Desfazer para restaurar a versão anterior.
 
 Ao terminar, selecione Processado nos dois plugins, confirme a ativação do Ember e aplique. Capture com nome novo. Para desvincular uma instalação, o último comando abaixo apenas simula a operação. O rollback remove o bloco gerenciado e não restaura sozinho uma cadeia antiga.
 
