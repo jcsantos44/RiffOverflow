@@ -257,7 +257,7 @@ def library_checks():
             assert all(s['shared_binary'] for s in report['stages'])
             assert report['stages'][0]['contour_h3_percent']==(100 if slug.startswith('h3') else 0)
         if slug in ('he400se','lab'):
-            assert not report['afterglow_panels']
+            assert report['afterglow_panels']
         if slug=='h3-ember':
             assert report['stages'][1]['drive_db']==42
         result=probe(profile)
@@ -292,6 +292,7 @@ def meter_checks():
 
 def suite():
     meter_checks()
+    subprocess.run([sys.executable,str(ROOT/"tests/studio_ui.py")],cwd=ROOT,check=True,timeout=90)
     subprocess.run([sys.executable,str(ROOT/"tests/panels.py")],cwd=ROOT,check=True,timeout=65)
     import io
     ids=set()
