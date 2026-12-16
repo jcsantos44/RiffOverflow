@@ -117,3 +117,21 @@ class Reader:
         if self.address:
             self.k.UnmapViewOfFile(c.c_void_p(self.address))
             self.address = None
+
+
+def band_label(i):
+    # DSP uses floor(log1000(f / 20) * 87), clipping the outer edges.
+    edge = lambda j: 20 * 1000 ** (j / (BANDS - 1))
+    if i == 0:
+        return f'< {edge(1):.1f} Hz'
+    if i == BANDS - 1:
+        return '≥ 20 kHz'
+    return f'{edge(i):.1f}–{edge(i+1):.1f} Hz'
+
+
+def follow(active, current, pinned=None):
+    """Stay with a playing source across brief sounds from other outputs."""
+    if pinned:
+        return pinned if pinned in active else None
+    audible = {name:max(f.levels) for name,f in active.items() if max(f.levels)>1e-7}
+    return current if current in audible else max(audible, key=audible.get, default=None)

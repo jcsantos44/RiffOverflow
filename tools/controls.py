@@ -23,7 +23,7 @@ class Route:
     overlap: bool = False
 
 
-def routes(root):
+def routes(root, all_plugins=False):
     """Only explicit top-level Device GUIDs and known Include layouts."""
     channels = {v:k for k,v in sources(root/'StackOverdrive').items()}
     guid = None
@@ -53,9 +53,14 @@ def routes(root):
         if managed:
             bus = slot(path)
             channel = channels.get((POOL,bus) if bus else SOURCES['Atlas']+'_'+managed[1].lower())
+            if not channel and all_plugins:
+                label = path.parent/'meter.txt'
+                channel = label.read_text(encoding='utf8').strip() if label.exists() else managed[1][:8]
             if not channel:
                 continue
             name = channel
+        elif all_plugins:
+            continue
         else:
             channel,name = 'H3 Studio','QCY H3 · MiniFuse'
         found.append(Route(name,channel,guid,path,cmd=="include"))

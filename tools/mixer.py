@@ -7,59 +7,7 @@ import re
 from tools.controls import Chain, routes
 from tools.scope import BG, PANEL, GRID, INK, DIM, UP, DOWN
 
-# Parameter name, label, display range, unit, brief explanation.
-PAGES = {
-    'Ataque': [
-        ('Impact','Impacto',0,9,'dB','Peso inicial do bumbo'),
-        ('Snap','Estalo',0,9,'dB','Clique da caixa e dos pratos'),
-        ('Tight','Cauda',0,15,'dB','Encurta o som após o golpe'),
-        ('Texture','Palhetada',0,6,'dB','Detalhes curtos das cordas'),
-        ('Sense','Sensibilidade',0,100,'%','Detecta golpes mais fracos'),
-        ('Protect','Proteção vocal',0,100,'%','Preserva notas estáveis'),
-        ('Split','Separação',0,100,'%','Exige sinais mais claros de percussão'),
-        ('Sharp','Foco',0,100,'%','Poupa frequências vizinhas'),
-        ('Ring','Ressonâncias',0,6,'dB','Reduz picos estreitos persistentes'),
-        ('Floor','Piso',-90,-35,'dB','Ignora eventos abaixo do limiar')],
-    'Instrumentos': [
-        ('SubHit','Subgrave',0,5,'dB','Início do bumbo entre 30 e 95 Hz'),
-        ('Rumble','Profundidade',0,3,'dB','Subgrave logo após o impacto'),
-        ('BassDef','Baixo',0,4,'dB','Definição das notas graves'),
-        ('Guitar','Guitarra',0,5,'dB','Reduz a aspereza entre 2 e 6 kHz'),
-        ('Voice','Voz',0,2.5,'dB','Realça notas no centro estéreo'),
-        ('Cymbal','Pratos',0,4,'dB','Brilho amplo com recuo em sons de S'),
-        ('Even','Cor da caixa',0,150,'%','Acrescenta a segunda harmônica'),
-        ('Round','Suavidade',0,150,'%','Arredonda o estalo da caixa'),
-        ('Open','Abertura',0,100,'%','Clareza adaptativa dos médios e agudos'),
-        ('Contour','Contorno H3',0,100,'%','0% neutro · 100% curva de ataque do H3')],
-    'Mix e saída': [
-        ('Mix','Mistura',0,100,'%','Proporção do processamento do Atlas'),
-        ('PreA','Pré A',-15,5,'dB','Nível do original'),
-        ('PreB','Pré B',-15,5,'dB','Nível do processado e do Delta'),
-        ('Output','Saída Atlas',-15,0,'dB','Ganho comum antes do Ember'),
-        ('Bass','Cauda grave',45,300,'ms','Janela de decaimento do grave'),
-        ('High','Cauda aguda',12,140,'ms','Janela dos pratos e cordas'),
-        ('Quality','Resolução',1,3,'','Número de janelas de análise'),
-        ('Studio','Studio',0,1,'','1 ativa os ajustes de instrumentos')],
-    'Ember': [
-        ('Drive','Drive',0,42,'dB','Intensidade da saturação'),
-        ('Even','Pares',0,200,'%','Força de H2, H4 e H6'),
-        ('Odd','Ímpares',0,125,'%','Força de H3, H5 e H7'),
-        ('Phase','Polaridade',-100,100,'%','No centro os pares se anulam'),
-        ('Sag','Compressão',0,15,'dB','Recuo do drive após golpes fortes'),
-        ('LowCut','Graves limpos',0,550,'Hz','Preserva o grave da distorção'),
-        ('Tone','Teto de brilho',1200,20000,'Hz','Suaviza os agudos gerados'),
-        ('Lift','Compensação',0,100,'%','Recupera nível ao saturar'),
-        ('Mix','Mistura',0,100,'%','Combina o sinal limpo e o saturado'),
-        ('Output','Saída Ember',-24,6,'dB','Ganho final da cadeia')],
-    'Harmônicos': [
-        (f'H{i}',f'H{i}  ·  '+label,0,100,'%',hint)
-        for i,(label,hint) in enumerate([
-            ('Corpo','Oitava acima da fundamental'),('Densidade','Compressão e presença'),
-            ('Cor','Pode cancelar parte de H2'),('Grão','Textura nos médios'),
-            ('Vidro','Contornos mais complexos'),('Fio','Aresta nas notas e acordes')],2)]
-}
-MODES = {'Studio':['B · Processado','A · Original','Delta','Transientes','Tonal','Anterior'],
-         'Ember':['Processado','Original','Delta','Só pares','Só ímpares']}
+from tools.parameters import MODES, PAGES
 
 
 class Mixer:
