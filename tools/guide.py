@@ -6,7 +6,8 @@ from tools.library import catalogue
 
 def panel_support(profile):
     chain = profile['chain']
-    return [s['plugin'] for s in chain] == ['Atlas','Ember'] and chain[0]['enabled']
+    from tools.rack import TITLES
+    return bool(chain) and all(s['plugin'] in TITLES for s in chain)
 
 
 def describe(key,profile,catalog):
@@ -46,7 +47,7 @@ def describe(key,profile,catalog):
             checks.append('Planar preserva o motor HE 8.1. Para o caminho Studio no HE400se, consulte he400se-studio.')
         report['stages'].append(stage)
     if not report['afterglow_panels']:
-        checks.append('Os painéis completos exigem Atlas ativo seguido de Ember. Para outra saída, comece com neutral.')
+        checks.append('Confira os plugins da cadeia antes de abrir o Afterglow.')
     checks.append('Confirme fone, conexão, DSP, taxa e saída real. O perfil não identifica o hardware conectado.')
     report['workflow'] = 'docs/Dispositivos.md'
     return report

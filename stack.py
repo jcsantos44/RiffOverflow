@@ -321,6 +321,7 @@ def pack():
     files=[ROOT/n for n in ('stack.py','README.md','AGENTS.md','requirements.txt','LICENSE','tools/compile.cmd')]
     for pattern in ['devices/*.json','devices/*.csv','src/*.cpp','src/*.h','docs/*.md','profiles/*.json','tools/*.py','tests/*.py']:
         files.extend(ROOT.glob(pattern))
+    files.append(ROOT/'docs/images/Afterglow.png')
     files.extend(ROOT/'docs/images'/f'{plugin}.png' for plugin in PLUGINS)
     require((ROOT/"src/Atlas.cpp").is_file(),"Empacote a partir dos fontes.")
     with zipfile.ZipFile(dst,'w',zipfile.ZIP_DEFLATED) as z:
@@ -371,6 +372,10 @@ def main():
         if name=='guide':
             p.add_argument('profile',nargs='?',default='neutral',help='Perfil da biblioteca ou JSON local')
             p.add_argument('--json',action='store_true')
+        if name=='scope':
+            mode=p.add_mutually_exclusive_group()
+            mode.add_argument('--classic',action='store_true',help='Monitor compacto Tk')
+            mode.add_argument('--demo',action='store_true',help='Laboratório sem acesso às saídas')
         if name=='library':
             p.add_argument('key',nargs='?',help='Dispositivo ou perfil da biblioteca')
             p.add_argument('--json',action='store_true')
@@ -405,8 +410,19 @@ def main():
     elif a.cmd=='library':
         show_library(a.key,a.json)
     elif a.cmd=='scope':
-        from tools.scope import run
-        run()
+        if a.classic:
+            from tools.scope import run
+            run()
+        else:
+            from importlib.util import find_spec
+            if not all(find_spec(lib) for lib in ('PySide6','numpy')):
+                venv=ROOT/'.venv'/'Scripts'/Path(sys.executable).name
+                if venv.is_file() and venv.resolve()!=Path(sys.executable).resolve():
+                    subprocess.run([str(venv),str(ROOT/'stack.py'),*sys.argv[1:]],check=True)
+                    return
+                raise ValueError('Execute python -m pip install -r requirements.txt ou use scope --classic.')
+            from tools.suite import run
+            run(demo=a.demo)
     elif a.cmd=='doctor':
         doctor(a.apo)
     elif a.cmd=='build':

@@ -19,9 +19,9 @@ def finish(profile,slug):
     write_local(validate(profile),slug)
     if panel_support(profile):
         print('Atlas e Ember compartilham as mesmas DLLs entre saidas. Ajuste o perfil por conexao.')
-        print('Apos instalar, use python stack.py scope e abra Perfis, Atlas ou Ember.')
+        print('Apos instalar, use python stack.py scope e selecione o filtro na cadeia.')
     else:
-        print('Esta variante usa outra cadeia. Para os paineis completos, crie uma copia de neutral.')
+        print('Verifique os plugins desta variante antes de abrir o Afterglow.')
     print(f'Confira com python stack.py guide local/{slug}.json')
     print(f'Compare com a base usando python stack.py probe local/{slug}.json')
     print('Antes de instalar, localize a saida com python stack.py doctor.')
